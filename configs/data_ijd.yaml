@@ -1,0 +1,29 @@
+# IJD (Indian Junction Dataset) — YOLO format
+# Source: PASM/training_datasets/Stage-3IJD-2/ (777 train / 252 val / 100 test)
+# Place dataset root at: data/ijd/  (or update 'path' below)
+
+path: ../data/ijd           # ← change to your local dataset root
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 12
+names:
+  - car
+  - motorcycle
+  - bicycle
+  - auto_rickshaw
+  - e_rickshaw
+  - cycle_rickshaw
+  - bus
+  - truck
+  - tractor_trolley
+  - pedestrian
+  - tree_occlusion_zone
+  - structure_occlusion_zone
+
+# Notes:
+# - Classes 0-9: 10 main vehicle/pedestrian classes (paper reports AP for these)
+# - Classes 10-11: Occlusion zones (0 test instances in Stage 3 eval)
+# - Splits are spatially stratified by junction (no frame leakage)
+# - Total: 1,129 frames, 38,396 annotations
