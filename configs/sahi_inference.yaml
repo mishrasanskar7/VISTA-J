@@ -1,0 +1,24 @@
+# SAHI Sliced Inference Config
+# Used for 4K / large-frame drone video (demo_2.mp4 pipeline)
+# Source: MANIT_Internship_Project.ipynb SAHI cell block
+
+sahi:
+  slice_height: 640
+  slice_width: 640
+  overlap_height_ratio: 0.2
+  overlap_width_ratio: 0.2
+  iou_threshold: 0.5
+  conf_threshold: 0.25
+  postprocess_type: "NMS"        # or "GREEDYNMM"
+  postprocess_match_metric: "IOU"
+
+# Device & performance
+device: "cuda:0"                  # "cpu" if no GPU
+batch_size: 1                     # SAHI processes slices sequentially
+
+# Visualization (for demo output)
+draw:
+  show_conf: true
+  show_labels: true
+  line_thickness: 2
+  font_scale: 0.6
