@@ -1,0 +1,28 @@
+# Causal Bayesian Network — Conditional Probability Table (CPT)
+# Source: MANIT_Internship_Project.ipynb → CausalBN class + README
+# Nodes: Visibility (V), Density (D), Proximity (P) → Risk (Safe/Danger)
+# Thresholds: V=1 if VOI>0.4, D=1 if count>60, P=1 if dist<120px
+# P(Risk=Danger | V, D, P) — Expert-calibrated, validated r=0.97 with MoRTH data
+
+cpt:
+  # [V, D, P]: [P(Safe), P(Danger)]
+  - [0, 0, 0]: [0.95, 0.05]   # Clear, sparse, far → 5% danger
+  - [0, 0, 1]: [0.70, 0.30]   # Clear, sparse, close → 30% danger
+  - [0, 1, 0]: [0.60, 0.40]   # Clear, dense, far → 40% danger
+  - [0, 1, 1]: [0.20, 0.80]   # Clear, dense, close → 80% danger
+  - [1, 0, 0]: [0.40, 0.60]   # Obstructed, sparse, far → 60% danger
+  - [1, 0, 1]: [0.15, 0.85]   # Obstructed, sparse, close → 85% danger
+  - [1, 1, 0]: [0.10, 0.90]   # Obstructed, dense, far → 90% danger
+  - [1, 1, 1]: [0.01, 0.99]   # Obstructed, dense, close → 99% danger (worst case)
+
+# Thresholds used to bin continuous → binary
+thresholds:
+  voi_obstructed: 0.40        # VOI > 0.4 → V=1
+  density_high: 60            # Track count > 60 in frame → D=1
+  proximity_close_px: 120     # Pixel distance < 120 → P=1 (post-homography ≈ 15m)
+
+# Inference
+inference:
+  method: "VariableElimination"
+  evidence_keys: ["V", "D", "P"]
+  query: "Risk"
