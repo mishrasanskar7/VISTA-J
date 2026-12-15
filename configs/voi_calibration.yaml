@@ -1,0 +1,15 @@
+# VOI (Visibility Obstruction Index) Calibration
+# Source: MANIT_Internship_Project.ipynb → VOICalculator class
+# Geometric visibility cone + Shapely polygon intersection
+
+voi:
+  alpha: 0.30                           # Shadow footprint scaling factor
+  visibility_cone_angle_deg: 60         # Cone angle (degrees)
+  visibility_cone_depth_m: 20.0         # Cone depth (meters, after homography)
+  voi_threshold_obstructed: 0.40        # VOI > 0.4 = "obstructed" for CBN
+
+# Homography (pixel → meter) for cone depth
+# From your notebook: H matrix calibrated per junction
+homography:
+  method: "manual_corners"              # 4 corner points per junction
+  reference_height_m: 0.0               # Ground plane assumption
