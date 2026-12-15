@@ -44,19 +44,32 @@ flowchart LR
     I --> J[Command Center\nDashboard]
     style A fill:#e1f5fe
     style J fill:#c8e6c9
-🚀 Quickstart
-Prerequisites
-Python 3.10+
-CUDA 11.8+ (for GPU) or CPU-only
-4 GB RAM minimum
-Install
+```
+
+---
+
+## 🚀 Quickstart
+
+### Prerequisites
+* Python 3.10+
+* CUDA 11.8+ (for GPU) or CPU-only
+* 4 GB RAM minimum
+
+### Install
+```bash
 git clone https://github.com/mishrasankar7/VISTA-J.git
 cd VISTA-J
 pip install -r requirements.txt
-Download Weights (from Releases)
+```
+
+### Download Weights (from Releases)
+```bash
 bash scripts/download_weights.sh
 # Places 4 .pt files in weights/
-Run Demo on Your Video
+```
+
+### Run Demo on Your Video
+```bash
 # Option 1: Single video inference (full pipeline)
 python scripts/infer_video.py \
   --input assets/demo_1.mp4 \
@@ -68,55 +81,84 @@ python scripts/infer_video.py \
 python scripts/infer_sahi.py \
   --input assets/demo_1.mp4 \
   --output outputs/demo_1_sahi.mp4
-Train Stage 3 (IJD Fine-tuning)
+```
+
+### Train Stage 3 (IJD Fine-tuning)
+```bash
 python scripts/train_stage3.py \
   --data configs/data_ijd.yaml \
   --hyp configs/hyperparams_stage3_ijd.yaml \
   --weights weights/stage2_jatayu_best_FINAL.pt \
   --epochs 100 --batch 4 --device 0
-Train Risk Model (STGT)
+```
+
+### Train Risk Model (STGT)
+```bash
 python scripts/train_stgt.py \
   --data validation/VISTA_J_FINAL_THESIS_SUMMARY.csv \
   --config configs/digital_twin_sim.yaml
-📊 Results (From Paper)
-Per-Class AP@50 (IJD Test, 100 images, 3,039 instances)
-Class	AP@50	Train Instances	Test Instances
-Pedestrian	0.763	1,247	892
-Car	0.706	8,921	1,892
-Auto-rickshaw	0.621	4,532	987
-Bus	0.487	892	234
-Truck	0.541	1,234	289
-E-rickshaw	0.426	11	378
-Motorcycle	0.304	2,189	456
-Bicycle	0.287	567	102
-Cycle-rickshaw	0.000	3	1
-Overall mAP@50	0.475	—	—
-mAP@50-95	0.330	—	—
-Precision / Recall	0.758 / 0.496	—	—
-Note: E-rickshaw (11 train), cycle-rickshaw (1 test), bicycle (0.2% test) are underrepresented — see Limitations.
+```
 
-SOTA Comparison (VisDrone Benchmark)
-Method	Backbone	mAP@50	Params	FPS (T4)
-YOLOv5s	CSPDarknet	0.382	7.2M	85
-YOLOv8n	CSPDarknet	0.391	3.2M	120
-VisDrone SOTA (2023)	—	0.408	—	—
-VISTA-J (Ours)	YOLOv8m + 3-Stage TL + SAHI	0.475	25.8M	47 (RTX 3050)
-Ablation Study (Stage 3 Configuration)
-Configuration	mAP@50	Δ vs Best
-Stage 3 only (scratch, 777 frames)	0.213	-26.2 pp
-Stage 1 → Stage 3 (skip JATAYU)	0.341	-13.4 pp
-Stage 1 → 2 → 3 (no freeze)	0.438	-3.7 pp
-Stage 1 → 2 → 3 (freeze=6, AdamW, lr=5e-4)	0.475	Best
-+ SAHI inference	0.475+	+small obj recall
-🧠 Novel Contributions
-#	Component	Innovation
-S1	Indian Junction Dataset (IJD)	First public aerial drone dataset for Indian uncontrolled junctions: 1,129 frames, 38,396 annotations, 8 India-specific classes (auto-rickshaw, e-rickshaw, cycle-rickshaw, tractor-trolley) from 24 real junction videos
-S2	3-Stage Progressive Transfer Learning + SAHI	VisDrone (aerial foundation) → JATAYU (Indian domain) → IJD (task-specific); freeze=6 preserves Indian features; SAHI slicing for small objects
-S3	Visibility Obstruction Index (VOI)	Viewshed-based occlusion metric from detected shadow footprints: VOI = min(Σ bbox_area / (H×W×α), 1.0), α=0.30; r=0.97 with MoRTH accident data (n=10 junctions, p<0.001)
-S4	vTTC Conflict Metric	VOI-weighted Time-to-Collision: vTTC = TTC × (1−VOI); calibrated thresholds for Indian mixed traffic (TTC≤1.25s, PET≤−1.25s, DPET≤0.7s); spatial interaction graph
-S5	Causal Bayesian Network + Counterfactual Planner	4-node CBN (Visibility, Density, Proximity → Risk); P(Danger|V=1,D=1,P=1)=0.99; real-time "what-if" safety gain % for infrastructure changes
-S6	Adaptive Digital Twin	Monte Carlo BEV simulation from detected trajectories only (no road network model); what-if scenario analysis integrated in dashboard
-📁 Repository Structure
+---
+
+## 📊 Results (From Paper)
+
+### Per-Class AP@50 (IJD Test, 100 images, 3,039 instances)
+
+| Class | AP@50 | Train Instances | Test Instances |
+|-------|-------|-----------------|----------------|
+| Pedestrian | 0.763 | 1,247 | 892 |
+| Car | 0.706 | 8,921 | 1,892 |
+| Auto-rickshaw | 0.621 | 4,532 | 987 |
+| Bus | 0.487 | 892 | 234 |
+| Truck | 0.541 | 1,234 | 289 |
+| E-rickshaw | 0.426 | 11 | 378 |
+| Motorcycle | 0.304 | 2,189 | 456 |
+| Bicycle | 0.287 | 567 | 102 |
+| Cycle-rickshaw | 0.000 | 3 | 1 |
+| **Overall mAP@50** | **0.475** | — | — |
+| **mAP@50-95** | **0.330** | — | — |
+| **Precision / Recall** | **0.758 / 0.496** | — | — |
+
+> **Note:** E-rickshaw (11 train), cycle-rickshaw (1 test), and bicycle (0.2% test) are underrepresented — see Limitations.
+
+### SOTA Comparison (VisDrone Benchmark)
+
+| Method | Backbone | mAP@50 | Params | FPS (T4) |
+|--------|----------|--------|--------|----------|
+| YOLOv5s | CSPDarknet | 0.382 | 7.2M | 85 |
+| YOLOv8n | CSPDarknet | 0.391 | 3.2M | 120 |
+| VisDrone SOTA (2023) | — | 0.408 | — | — |
+| **VISTA-J (Ours)** | **YOLOv8m + 3-Stage TL + SAHI** | **0.475** | **25.8M** | **47 (RTX 3050)** |
+
+### Ablation Study (Stage 3 Configuration)
+
+| Configuration | mAP@50 | Δ vs Best |
+|---------------|--------|-----------|
+| Stage 3 only (scratch, 777 frames) | 0.213 | -26.2 pp |
+| Stage 1 → Stage 3 (skip JATAYU) | 0.341 | -13.4 pp |
+| Stage 1 → 2 → 3 (no freeze) | 0.438 | -3.7 pp |
+| **Stage 1 → 2 → 3 (freeze=6, AdamW, lr=5e-4)** | **0.475** | **Best** |
+| **+ SAHI inference** | **0.475+** | **+small obj recall** |
+
+---
+
+## 🧠 Novel Contributions
+
+| # | Component | Innovation |
+|---|-----------|------------|
+| **S1** | **Indian Junction Dataset (IJD)** | First public aerial drone dataset for Indian uncontrolled junctions: 1,129 frames, 38,396 annotations, 8 India-specific classes (auto-rickshaw, e-rickshaw, cycle-rickshaw, tractor-trolley) from 24 real junction videos |
+| **S2** | **3-Stage Progressive Transfer Learning + SAHI** | VisDrone (aerial foundation) → JATAYU (Indian domain) → IJD (task-specific); `freeze=6` preserves Indian features; SAHI slicing for small objects |
+| **S3** | **Visibility Obstruction Index (VOI)** | Viewshed-based occlusion metric from detected shadow footprints: `VOI = min(Σ bbox_area / (H×W×α), 1.0)`, α=0.30; r=0.97 with MoRTH accident data (n=10 junctions, p<0.001) |
+| **S4** | **vTTC Conflict Metric** | VOI-weighted Time-to-Collision: `vTTC = TTC × (1−VOI)`; calibrated thresholds for Indian mixed traffic (TTC≤1.25s, PET≤−1.25s, DPET≤0.7s); spatial interaction graph |
+| **S5** | **Causal Bayesian Network + Counterfactual Planner** | 4-node CBN (Visibility, Density, Proximity → Risk); `P(Danger|V=1,D=1,P=1)=0.99`; real-time "what-if" safety gain % for infrastructure changes |
+| **S6** | **Adaptive Digital Twin** | Monte Carlo BEV simulation from detected trajectories only (no road network model); what-if scenario analysis integrated in dashboard |
+
+---
+
+## 📁 Repository Structure
+
+```text
 VISTA-J/
 ├── assets/                 # Demo videos, architecture diagram
 ├── configs/                # All YAML configs (data, hyperparams, SAHI, VOI, CBN, Digital Twin)
@@ -137,31 +179,55 @@ VISTA-J/
 ├── requirements.txt
 ├── Makefile
 └── README.md
-🎥 Demo
-Video	Description	Link
-demo_1.mp4	Full pipeline: detection → tracking → VOI → vTTC → CBN risk → dashboard alerts	GitHub Releases
-demo_2.mp4	Coming soon — SAHI sliced inference on 4K	—
-demo_3.mp4	Coming soon — Counterfactual planner: tree removal simulation	—
-Watch the demo: Download demo_1.mp4 from Releases → run python scripts/infer_video.py --input demo_1.mp4 --output out.mp4
+```
 
-📦 Weights (Download from Releases)
-File	Stage	Source	Size
-stage1_visdrone_best.pt	Stage 1: VisDrone pretraining	YOLOv8m, 100 epochs, SGD, lr=0.01	~52 MB
-stage2_jatayu_best_FINAL.pt	Stage 2: JATAYU domain adaptation	YOLOv8m, 30 epochs, SGD, lr=0.01	~52 MB
-stage3_ijd_best.pt	Stage 3: IJD fine-tuning	YOLOv8m, 100 epochs, AdamW, lr=5e-4, freeze=6, batch=4	~52 MB
-VISTA-J_Final_Weights.pt	Production (copy of stage3 best)	—	~52 MB
+---
+
+## 🎥 Demo
+
+| Video | Description | Link |
+|-------|-------------|------|
+| `demo_1.mp4` | Full pipeline: detection → tracking → VOI → vTTC → CBN risk → dashboard alerts | [GitHub Releases](https://github.com/mishrasankar7/VISTA-J/releases) |
+| `demo_2.mp4` | Coming soon — SAHI sliced inference on 4K | — |
+| `demo_3.mp4` | Coming soon — Counterfactual planner: tree removal simulation | — |
+
+**Watch the demo:** Download `demo_1.mp4` from Releases → run `python scripts/infer_video.py --input demo_1.mp4 --output out.mp4`
+
+---
+
+## 📦 Weights (Download from Releases)
+
+| File | Stage | Source | Size |
+|------|-------|--------|------|
+| `stage1_visdrone_best.pt` | Stage 1: VisDrone pretraining | YOLOv8m, 100 epochs, SGD, lr=0.01 | ~52 MB |
+| `stage2_jatayu_best_FINAL.pt` | Stage 2: JATAYU domain adaptation | YOLOv8m, 30 epochs, SGD, lr=0.01 | ~52 MB |
+| `stage3_ijd_best.pt` | Stage 3: IJD fine-tuning | YOLOv8m, 100 epochs, AdamW, lr=5e-4, freeze=6, batch=4 | ~52 MB |
+| `VISTA-J_Final_Weights.pt` | Production (copy of stage3 best) | — | ~52 MB |
+
+```bash
 # Download all
 bash scripts/download_weights.sh
-📚 Documentation
-File	Purpose
-docs/proposal.pdf	Internship proposal
-docs/literature_review.pdf	8-page review, 7 identified gaps
-docs/resume_bullets.md	Copy-paste ready CV bullets
-docs/one_pager.pdf	Project summary for career fairs
-docs/pitch_30sec.txt / pitch_3min.txt	Verbal pitch scripts
-docs/conference_submission.md	Paper status & submission checklist
-⚙️ Configuration Reference
-Stage 3 Hyperparameters (configs/hyperparams_stage3_ijd.yaml)
+```
+
+---
+
+## 📚 Documentation
+
+| File | Purpose |
+|------|---------|
+| `docs/proposal.pdf` | Internship proposal |
+| `docs/literature_review.pdf` | 8-page review, 7 identified gaps |
+| `docs/resume_bullets.md` | Copy-paste ready CV bullets |
+| `docs/one_pager.pdf` | Project summary for career fairs |
+| `docs/pitch_30sec.txt` / `pitch_3min.txt` | Verbal pitch scripts |
+| `docs/conference_submission.md` | Paper status & submission checklist |
+
+---
+
+## ⚙️ Configuration Reference
+
+### Stage 3 Hyperparameters (`configs/hyperparams_stage3_ijd.yaml`)
+```yaml
 model: yolov8m.pt
 data: configs/data_ijd.yaml
 epochs: 100
@@ -180,12 +246,18 @@ mixup: 0.15
 copy_paste: 0.1
 device: 0
 workers: 4
-VOI Calibration (configs/voi_calibration.yaml)
+```
+
+### VOI Calibration (`configs/voi_calibration.yaml`)
+```yaml
 alpha: 0.30
 visibility_cone_angle_deg: 60
 visibility_cone_depth_m: 20.0
 voi_threshold_obstructed: 0.40
-Causal BN CPT (configs/causal_bn_cpt.yaml)
+```
+
+### Causal BN CPT (`configs/causal_bn_cpt.yaml`)
+```yaml
 # P(Risk | Visibility, Density, Proximity)
 # V: VOI>0.4, D: count>60, P: dist<120px
 cpt:
@@ -197,7 +269,13 @@ cpt:
   - [V=1, D=0, P=1]: [0.15, 0.85]
   - [V=1, D=1, P=0]: [0.10, 0.90]
   - [V=1, D=1, P=1]: [0.01, 0.99]  # Worst case
-🧪 Testing
+```
+
+---
+
+## 🧪 Testing
+
+```bash
 # Unit tests
 pytest tests/ -v
 
@@ -207,28 +285,53 @@ pytest tests/test_pipeline_smoke.py -v
 # Lint & format
 ruff check src/ scripts/
 black src/ scripts/
-📝 Limitations & Future Work
-ID	Limitation	Impact	Planned Fix
-L1	Car 62.2% class imbalance → 346 FP on background	Model bias toward Car	Class-weighted loss, targeted collection
-L2	E-rickshaw (11 train), cycle-rickshaw (1 test)	Unreliable evaluation	Expand IJD to 10K frames, 500/class
-L3	Demo on non-Indian footage	Qualitative results not domain-matched	Live DJI deployment in Bhopal/Bhawanipatna
-L4	VOI validation n=10 junctions	Small sample for causal claim	Expand to 50+ junctions, learn CPT from data
-L5	Fixed altitude/nadir assumption	Scale errors if oblique/variable	Homography calibration pipeline
-L6	Expert-specified CPT (not learned)	Correlation-validated, not causality-proven	Learn CPT from accident records (FD3)
-📄 License
-Code: MIT License — see LICENSE
-Dataset (IJD): CC BY 4.0 — see data/README.md
-Weights: Same as code (MIT) — derived from Ultralytics (AGPL-3.0) base
-🙏 Acknowledgments
-Prof. Medipelly Rampavan (MANIT Bhopal) — Internship supervisor, last author
-Intern Team: Pramod Kumar Sahu (1st author, RPW/2026/013), Sanskar Mishra (RPW/2026/019), Amit Kumar Yadav (RPW/2026/002), Mradul Rathore (RPW/2026/011)
-Datasets: VisDrone, JATAYU (Kaggle: pramodsahu9232/jatayu-dataset), DATS 2022 (Mendeley)
-Open Source: Ultralytics, ByteTrack, SAHI, pgmpy, Shapely, OpenCV
-📬 Contact
-Author	Email	Affiliation
-Pramod Kumar Sahu (1st author)	pramodsahu9232@gcekbpatna.ac.in / pramodsahu9232@gmail.com	GCE Kalahandi / MANIT Bhopal Intern
-Sanskar Mishra	mishrasanskar1728@gmail.com	KIIT / MANIT Bhopal Intern
-Amit Kumar Yadav	amitkumar88253058@gmail.com	KIIT / MANIT Bhopal Intern
-Mradul Rathore	mradulrathore3@gmail.com	OIST Bhopal / MANIT Bhopal Intern
-Prof. Medipelly Rampavan	medipelly@manit.ac.in	MANIT Bhopal
+```
+
+---
+
+## 📝 Limitations & Future Work
+
+| ID | Limitation | Impact | Planned Fix |
+|----|------------|--------|-------------|
+| **L1** | Car 62.2% class imbalance → 346 FP on background | Model bias toward Car | Class-weighted loss, targeted collection |
+| **L2** | E-rickshaw (11 train), cycle-rickshaw (1 test) | Unreliable evaluation | Expand IJD to 10K frames, 500/class |
+| **L3** | Demo on non-Indian footage | Qualitative results not domain-matched | Live DJI deployment in Bhopal/Bhawanipatna |
+| **L4** | VOI validation n=10 junctions | Small sample for causal claim | Expand to 50+ junctions, learn CPT from data |
+| **L5** | Fixed altitude/nadir assumption | Scale errors if oblique/variable | Homography calibration pipeline |
+| **L6** | Expert-specified CPT (not learned) | Correlation-validated, not causality-proven | Learn CPT from accident records (FD3) |
+
+---
+
+## 📄 License
+
+* **Code:** MIT License — see [LICENSE](LICENSE)
+* **Dataset (IJD):** CC BY 4.0 — see [data/README.md](data/README.md)
+* **Weights:** Same as code (MIT) — derived from Ultralytics (AGPL-3.0) base
+
+---
+
+## 🙏 Acknowledgments
+
+* **Prof. Medipelly Rampavan** (MANIT Bhopal) — Internship supervisor, last author
+* **Intern Team:** Pramod Kumar Sahu (1st author, RPW/2026/013), Sanskar Mishra (RPW/2026/019), Amit Kumar Yadav (RPW/2026/002), Mradul Rathore (RPW/2026/011)
+* **Datasets:** VisDrone, JATAYU (Kaggle: `pramodsahu9232/jatayu-dataset`), DATS 2022 (Mendeley)
+* **Open Source:** Ultralytics, ByteTrack, SAHI, pgmpy, Shapely, OpenCV
+
+---
+
+## 📬 Contact
+
+| Author | Email | Affiliation |
+|--------|-------|-------------|
+| **Pramod Kumar Sahu** (1st author) | pramodsahu9232@gcekbpatna.ac.in / pramodsahu9232@gmail.com | GCE Kalahandi / MANIT Bhopal Intern |
+| **Sanskar Mishra** | mishrasanskar1728@gmail.com | KIIT / MANIT Bhopal Intern |
+| **Amit Kumar Yadav** | amitkumar88253058@gmail.com | KIIT / MANIT Bhopal Intern |
+| **Mradul Rathore** | mradulrathore3@gmail.com | OIST Bhopal / MANIT Bhopal Intern |
+| **Prof. Medipelly Rampavan** | medipelly@manit.ac.in | MANIT Bhopal |
+
+---
+
+⭐ **Star this repo if you find it useful for Indian traffic safety research!**
+
+
 ⭐ Star this repo if you find it useful for Indian traffic safety research!
