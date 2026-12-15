@@ -1,0 +1,22 @@
+# Stage 3: IJD Fine-tuning
+# Source: MANIT_Internship_Project.ipynb (Stage 3 cell block)
+# Matches: YOLOv8m, AdamW, lr=5e-4, freeze=6, batch=4, 100 epochs
+
+model: yolov8m.pt
+data: configs/data_ijd.yaml
+epochs: 100
+batch: 4
+imgsz: 640
+optimizer: AdamW
+lr0: 5e-4
+lrf: 0.01
+momentum: 0.937
+weight_decay: 5e-4
+freeze: 6
+cos_lr: true
+augment: true
+mosaic: 1.0
+mixup: 0.15
+copy_paste: 0.1
+device: 0
+workers: 4
