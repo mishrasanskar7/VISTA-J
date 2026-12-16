@@ -1,21 +1,16 @@
 # Core ML / CV
-torch==2.11.0
-torchvision==0.16.0
-torchaudio==2.1.0
-ultralytics==8.4.67
+torch==2.5.1
+torchvision==0.20.1
+ultralytics==8.4.78
 opencv-python==4.10.0.84
 
-# Detection / Tracking extras
+# Detection / Tracking
 sahi==0.11.16
-supervision==0.28.0
-deep-sort-realtime==1.3.2
-filterpy==1.4.5
-lap==0.4.0
+supervision==0.28.0          # Provides sv.ByteTrack (paper's tracker)
 
 # Geometry / Graphs
 shapely==2.0.6
 networkx==3.3
-torch-geometric==2.6.1
 
 # Causal / Bayesian
 pgmpy==0.1.25
@@ -35,3 +30,6 @@ ffmpeg-python==0.2.0
 pytest==8.3.2
 ruff==0.5.7
 black==24.8.0
+
+# Optional: STGT / Graph Neural Networks (experimental, not in paper)
+# torch-geometric==2.6.1
