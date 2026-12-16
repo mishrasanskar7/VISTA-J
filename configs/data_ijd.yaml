@@ -27,3 +27,4 @@ names:
 # - Classes 10-11: Occlusion zones (0 test instances in Stage 3 eval)
 # - Splits are spatially stratified by junction (no frame leakage)
 # - Total: 1,129 frames, 38,396 annotations
+
