@@ -22,6 +22,7 @@ def parse_args():
     ap.add_argument("--device", default="0", help="CUDA device (default: 0)")
     ap.add_argument("--project", default="runs/train", help="Save directory")
     ap.add_argument("--name", default="stage3_ijd", help="Run name")
+    ap.add_argument("--workers", type=int, default=0, help="DataLoader workers (default: 0 for Windows)")
     return ap.parse_args()
 
 
@@ -43,6 +44,7 @@ def main():
     print(f"Epochs:         {args.epochs}")
     print(f"Batch size:     {args.batch}")
     print(f"Device:         {args.device}")
+    print(f"Workers:        {args.workers}")
     print(f"Freeze layers:  {hyp.get('freeze', 6)}")
     print(f"Optimizer:      {hyp.get('optimizer', 'AdamW')}")
     print(f"LR:             {hyp.get('lr0', 5e-4)}")
@@ -70,6 +72,14 @@ def main():
         project=args.project,
         name=args.name,
         exist_ok=True,
+        patience=hyp.get("patience", 50),
+        save_period=hyp.get("save_period", 5),
+        seed=hyp.get("seed", 42),
+        deterministic=hyp.get("deterministic", True),
+        single_cls=hyp.get("single_cls", False),
+        rect=hyp.get("rect", False),
+        workers=args.workers,  # Use CLI arg (default 0 for Windows)
+        verbose=True,
     )
 
     print("\n[DONE] Training complete. Best weights at:")
