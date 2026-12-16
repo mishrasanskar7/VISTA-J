@@ -3,14 +3,14 @@ VISTA-J Causal Bayesian Network for Explainable Conflict Attribution
 
 Implements the CBN from the paper with VariableElimination inference.
 Structure: VOI → Conflict ← Density, Proximity → Conflict
-CPT from notebook (8 entries) + configs/causal_bn_cpt.yaml
+CPT from Paper Table XI (Section VIII-D) + configs/causal_bn_cpt.yaml
 
 Key result: P(Conflict | VOI>0.4, Density>60, Proximity<120px) = 0.99
 """
 
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
+from typing import Dict, Optional
 from dataclasses import dataclass
 
 import numpy as np
@@ -55,16 +55,16 @@ class CausalBN:
     Graph: VOI → Conflict ← Density
            Proximity → Conflict
     
-    CPT (from notebook & configs/causal_bn_cpt.yaml):
-    P(Conflict=1 | VOI, Density, Proximity) = 
-        0.99 if VOI=1, Density=1, Proximity=1
-        0.85 if VOI=1, Density=1, Proximity=0
-        0.75 if VOI=1, Density=0, Proximity=1
-        0.60 if VOI=1, Density=0, Proximity=0
-        0.70 if VOI=0, Density=1, Proximity=1
-        0.40 if VOI=0, Density=1, Proximity=0
-        0.30 if VOI=0, Density=0, Proximity=1
-        0.05 if VOI=0, Density=0, Proximity=0
+    CPT from Paper Table XI (Section VIII-D):
+    P(Conflict=1 | VOI, Density, Proximity) =
+        0.05 if V=0,D=0,P=0
+        0.60 if V=0,D=0,P=1
+        0.50 if V=0,D=1,P=0
+        0.80 if V=0,D=1,P=1
+        0.60 if V=1,D=0,P=0
+        0.90 if V=1,D=0,P=1
+        0.80 if V=1,D=1,P=0
+        0.99 if V=1,D=1,P=1
     """
     
     def __init__(self):
@@ -79,41 +79,44 @@ class CausalBN:
             (PROXIMITY_NODE, CONFLICT_NODE),
         ])
         
-        # Prior CPDs (marginals) - can be updated from data
-        cpd_voi = TabularCPD(VOI_NODE, 2, [[0.6], [0.4]])       # P(VOI)
-        cpd_density = TabularCPD(DENSITY_NODE, 2, [[0.7], [0.3]])  # P(Density)
-        cpd_prox = TabularCPD(PROXIMITY_NODE, 2, [[0.5], [0.5]])   # P(Proximity)
+        # Prior CPDs (marginals) from Paper Section VIII-C
+        # P(V=1) = 0.30, P(D=1) = 0.40, P(P=1) = 0.20
+        cpd_voi = TabularCPD(VOI_NODE, 2, [[0.70], [0.30]])       # P(VOI): [P(V=0), P(V=1)]
+        cpd_density = TabularCPD(DENSITY_NODE, 2, [[0.60], [0.40]])  # P(Density): [P(D=0), P(D=1)]
+        cpd_prox = TabularCPD(PROXIMITY_NODE, 2, [[0.80], [0.20]])   # P(Proximity): [P(P=0), P(P=1)]
         
         # Conflict CPT: P(Conflict | VOI, Density, Proximity)
-        # Order: VOI, Density, Proximity (each 0/1) → 8 combos
-        # Values: P(Conflict=0), P(Conflict=1) for each combo
-        conflict_values = [
-            # VOI=0, Density=0, Prox=0
-            [0.95, 0.05],
-            # VOI=0, Density=0, Prox=1
-            [0.70, 0.30],
-            # VOI=0, Density=1, Prox=0
-            [0.60, 0.40],
-            # VOI=0, Density=1, Prox=1
-            [0.30, 0.70],
-            # VOI=1, Density=0, Prox=0
-            [0.40, 0.60],
-            # VOI=1, Density=0, Prox=1
-            [0.25, 0.75],
-            # VOI=1, Density=1, Prox=0
-            [0.15, 0.85],
-            # VOI=1, Density=1, Prox=1
-            [0.01, 0.99],
-        ]
+        # Evidence order: VOI, Density, Proximity (matching BayesianNetwork edges)
+        # 8 combinations: [V=0,D=0,P=0], [V=0,D=0,P=1], [V=0,D=1,P=0], [V=0,D=1,P=1],
+        #                 [V=1,D=0,P=0], [V=1,D=0,P=1], [V=1,D=1,P=0], [V=1,D=1,P=1]
+        # Values: [P(Conflict=0), P(Conflict=1)] for each combo
+        conflict_values = np.array([
+            [0.95, 0.05],  # V=0, D=0, P=0
+            [0.40, 0.60],  # V=0, D=0, P=1
+            [0.50, 0.50],  # V=0, D=1, P=0
+            [0.20, 0.80],  # V=0, D=1, P=1
+            [0.40, 0.60],  # V=1, D=0, P=0
+            [0.10, 0.90],  # V=1, D=0, P=1
+            [0.20, 0.80],  # V=1, D=1, P=0
+            [0.01, 0.99],  # V=1, D=1, P=1
+        ]).T  # pgmpy expects shape (2, 8) = [P(C=0), P(C=1)] for each evidence combo
         
         cpd_conflict = TabularCPD(
             CONFLICT_NODE, 2,
-            np.array(conflict_values).T,  # pgmpy expects shape (2, 8)
+            conflict_values,
             evidence=[VOI_NODE, DENSITY_NODE, PROXIMITY_NODE],
             evidence_card=[2, 2, 2]
         )
         
-        model.add_cpds(cpd_voi, cpd_density, cpd_prox, cpd_conflict)
+        model = BayesianNetwork([
+            (VOI_NODE, CONFLICT_NODE),
+            (DENSITY_NODE, CONFLICT_NODE),
+            (PROXIMITY_NODE, CONFLICT_NODE),
+        ])
+        
+        model.add_cpds(
+            cpd_voi, cpd_density, cpd_prox, cpd_conflict
+        )
         model.check_model()
         return model
     
@@ -150,9 +153,10 @@ class CausalBN:
         Counterfactual query: P(Conflict=1 | evidence, do(intervention)).
         
         Example: intervention = {VOI_NODE: 0} → "what if occlusion removed?"
+        
+        Note: This is an approximation using do-calculus via evidence override.
+        True counterfactuals require a Structural Causal Model (SCM).
         """
-        # For true counterfactuals, need structural causal model (SCM).
-        # Here we approximate with do-calculus: clamp intervention nodes.
         discrete = evidence.to_discrete()
         discrete.update(intervention)  # Override with intervention
         
