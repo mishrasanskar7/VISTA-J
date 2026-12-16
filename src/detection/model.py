@@ -66,6 +66,10 @@ class VISTAJDetector:
                 })
         return detections
 
+    def detect(self, frame: np.ndarray) -> List[Dict[str, Any]]:
+        """Alias for predict() to match core.py interface."""
+        return self.predict(frame)
+
     def __call__(self, frame: np.ndarray) -> List[Dict[str, Any]]:
         return self.predict(frame)
 
@@ -151,6 +155,10 @@ class SAHIInferencer:
                 "cls_name": cls_name,
             })
         return detections
+
+    def detect(self, frame: np.ndarray) -> List[Dict[str, Any]]:
+        """Alias for predict() to match core.py interface."""
+        return self.predict(frame)
 
     def __call__(self, frame: np.ndarray) -> List[Dict[str, Any]]:
         return self.predict(frame)
