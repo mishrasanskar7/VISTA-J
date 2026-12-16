@@ -1,6 +1,6 @@
 # Stage 3: IJD Fine-tuning
-# Source: MANIT_Internship_Project.ipynb (Stage 3 cell block)
-# Matches: YOLOv8m, AdamW, lr=5e-4, freeze=6, batch=4, 100 epochs
+# Source: Paper Table (Sec 5.4.1) + MANIT_Internship_Project.ipynb
+# YOLOv8m, AdamW, lr=5e-4, freeze=6, batch=4, 100 epochs
 
 model: yolov8m.pt
 data: configs/data_ijd.yaml
@@ -19,4 +19,4 @@ mosaic: 1.0
 mixup: 0.15
 copy_paste: 0.1
 device: 0
-workers: 4
+workers: 0              # CRITICAL: 0 for Windows/Anaconda stability
