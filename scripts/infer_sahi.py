@@ -2,8 +2,16 @@
 """
 VISTA-J SAHI Sliced Inference
 For 4K / large-frame drone video where objects are small.
-Usage: python scripts/infer_sahi.py --input assets/demo_1.mp4 --output outputs/demo_1_sahi.mp4 --weights weights/VISTA-J_Final_Weights.pt --config configs/sahi_inference.yaml
+
+Usage:
+    python scripts/infer_sahi.py \
+        --input assets/demo_1.mp4 \
+        --output outputs/demo_1_sahi.mp4 \
+        --weights weights/VISTA-J_Final_Weights.pt \
+        --config configs/sahi_inference.yaml \
+        --homography configs/homography.npy
 """
+
 import argparse
 import cv2
 import torch
@@ -11,15 +19,14 @@ import numpy as np
 from pathlib import Path
 import sys
 import yaml
+
+# Add src to path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from detection.sahi_infer import SAHIInferencer
-from tracking.bytetrack_wrapper import ByteTrackWrapper
-from risk_model.voi import VOICalculator
-from risk_model.causal_bn import CausalBN
-from pipeline.core import VistaJFrameProcessor
+from detection.model import SAHIInferencer
+from pipeline.core import VistaJFrameProcessor, PipelineConfig
 from utils.viz import draw_risk_overlay
-from utils.io import VideoWriter
+from utils.io import create_video_writer, video_info
 
 
 def parse_args():
@@ -28,8 +35,8 @@ def parse_args():
     ap.add_argument("--output", required=True, help="Output annotated video path")
     ap.add_argument("--weights", required=True, help="YOLOv8 weights (.pt)")
     ap.add_argument("--config", default="configs/sahi_inference.yaml", help="SAHI config YAML")
-    ap.add_argument("--device", default="cuda:0", help="cuda:0 or cpu")
     ap.add_argument("--homography", help="Optional: path to homography matrix .npy")
+    ap.add_argument("--device", default="cuda:0", help="cuda:0 or cpu")
     return ap.parse_args()
 
 
@@ -50,8 +57,34 @@ def main():
     print(f"[INFO] SAHI config: slice={sahi_cfg.get('slice_height')}x{sahi_cfg.get('slice_width')}, "
           f"overlap={sahi_cfg.get('overlap_height_ratio')}")
 
-    # SAHI detector (wraps YOLOv8 + slicing)
-    detector = SAHIInferencer(
+    # Load homography if provided
+    H = None
+    if args.homography and Path(args.homography).exists():
+        H = np.load(args.homography)
+        print(f"[INFO] Loaded homography from {args.homography}")
+
+    # Build PipelineConfig for VistaJFrameProcessor
+    # Note: SAHI is used as the detector backend via SAHIInferencer
+    pipeline_cfg = PipelineConfig(
+        det_conf_thresh=sahi_cfg.get("conf_threshold", 0.25),
+        det_iou_thresh=sahi_cfg.get("iou_threshold", 0.5),
+        det_imgsz=sahi_cfg.get("slice_height", 640),
+        track_thresh=0.25,
+        track_buffer=30,
+        match_thresh=0.8,
+        H_matrix=H,
+        fps=30,
+        conflict_radius_m=15.0,
+        use_causal_bn=True,
+        use_digital_twin=True,
+    )
+
+    # Create processor with SAHI detector
+    # We override the detector to use SAHIInferencer
+    processor = VistaJFrameProcessor(pipeline_cfg)
+    
+    # Replace the internal detector with SAHI-wrapped detector
+    processor.detector = SAHIInferencer(
         weights=args.weights,
         device=device,
         slice_height=sahi_cfg.get("slice_height", 640),
@@ -63,35 +96,15 @@ def main():
         postprocess_type=sahi_cfg.get("postprocess_type", "NMS"),
     )
 
-    # Tracker
-    tracker = ByteTrackWrapper()
-
-    # VOI
-    voi_calc = VOICalculator(alpha=0.30, cone_angle_deg=60, cone_depth_m=20.0)
-
-    # Causal BN
-    causal_bn = CausalBN(config_path="configs/causal_bn_cpt.yaml")
-
-    # Frame processor
-    processor = VistaJFrameProcessor(
-        detector=detector,
-        tracker=tracker,
-        voi_calc=voi_calc,
-        causal_bn=causal_bn,
-        homography_path=args.homography
-    )
-
     # Video I/O
     cap = cv2.VideoCapture(args.input)
     if not cap.isOpened():
         raise RuntimeError(f"Cannot open input: {args.input}")
 
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    writer = VideoWriter(args.output, fps, (w, h))
+    info = video_info(cap)
+    writer = create_video_writer(args.output, cap)
 
-    print(f"[INFO] Processing (SAHI): {args.input} ({w}x{h} @ {fps:.1f} FPS)")
+    print(f"[INFO] Processing (SAHI): {args.input} ({info['width']}x{info['height']} @ {info['fps']:.1f} FPS)")
 
     frame_idx = 0
     while True:
@@ -99,8 +112,23 @@ def main():
         if not ret:
             break
 
-        risk_outputs = processor.process(frame)
-        vis_frame = draw_risk_overlay(frame, risk_outputs)
+        # Process frame through full pipeline
+        result = processor.process_frame(frame)
+
+        # Draw overlay using FrameResult fields (matches viz.py signature)
+        vis_frame = draw_risk_overlay(
+            frame,
+            result.tracks_world,
+            result.voi_per_lane,
+            result.conflict_pairs,
+            result.pair_ssm,
+            result.conflict_probs,
+            result.twin_forecasts,
+            result.H if hasattr(result, 'H') else None,
+            info['fps'],
+            frame_idx=result.frame_idx,
+        )
+
         writer.write(vis_frame)
 
         frame_idx += 1
