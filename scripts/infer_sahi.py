@@ -64,7 +64,6 @@ def main():
         print(f"[INFO] Loaded homography from {args.homography}")
 
     # Build PipelineConfig for VistaJFrameProcessor
-    # Note: SAHI is used as the detector backend via SAHIInferencer
     pipeline_cfg = PipelineConfig(
         det_conf_thresh=sahi_cfg.get("conf_threshold", 0.25),
         det_iou_thresh=sahi_cfg.get("iou_threshold", 0.5),
@@ -80,7 +79,6 @@ def main():
     )
 
     # Create processor with SAHI detector
-    # We override the detector to use SAHIInferencer
     processor = VistaJFrameProcessor(pipeline_cfg)
     
     # Replace the internal detector with SAHI-wrapped detector
