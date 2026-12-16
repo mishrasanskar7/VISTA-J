@@ -60,6 +60,8 @@ flowchart LR
 git clone [https://github.com/mishrasankar7/VISTA-J.git](https://github.com/mishrasankar7/VISTA-J.git)
 cd VISTA-J
 pip install -r requirements.txt
+# For experimental STGT:
+pip install torch-geometric==2.6.1
 ```
 
 ### Download Weights (from Releases)
