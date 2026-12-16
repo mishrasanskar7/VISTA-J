@@ -1,19 +1,39 @@
-# Causal Bayesian Network — Conditional Probability Table (CPT)
-# Source: MANIT_Internship_Project.ipynb → CausalBN class + README
-# Nodes: Visibility (V), Density (D), Proximity (P) → Risk (Safe/Danger)
-# Thresholds: V=1 if VOI>0.4, D=1 if count>60, P=1 if dist<120px
-# P(Risk=Danger | V, D, P) — Expert-calibrated, validated r=0.97 with MoRTH data
+# VISTA-J Causal Bayesian Network — Conditional Probability Table (CPT)
+# Source: Paper Table XI (Section VIII-D)
+# P(Risk | Visibility, TrafficDensity, Proximity)
+# Discretization: V=1 if VOI>0.4, D=1 if count>60, P=1 if dist<120px
+# Variables: Visibility (V), TrafficDensity (D), Proximity (P) → Risk (R)
+# States: 0=Safe/Normal/Clear, 1=Danger/High/Obstructed
 
+# Prior marginals (from paper Section VIII-C)
+priors:
+  Visibility: 0.30      # P(V=1) ≈ 30% frames have occlusion
+  TrafficDensity: 0.40  # P(D=1) ≈ 40% peak-hour congestion
+  Proximity: 0.20       # P(P=1) ≈ 20% dangerous proximity
+
+# Conditional Probability Table: P(Risk | V, D, P)
+# Format: [V, D, P] -> [P(Safe), P(Danger)]
 cpt:
-  # [V, D, P]: [P(Safe), P(Danger)]
-  - [0, 0, 0]: [0.95, 0.05]   # Clear, sparse, far → 5% danger
-  - [0, 0, 1]: [0.70, 0.30]   # Clear, sparse, close → 30% danger
-  - [0, 1, 0]: [0.60, 0.40]   # Clear, dense, far → 40% danger
-  - [0, 1, 1]: [0.20, 0.80]   # Clear, dense, close → 80% danger
-  - [1, 0, 0]: [0.40, 0.60]   # Obstructed, sparse, far → 60% danger
-  - [1, 0, 1]: [0.15, 0.85]   # Obstructed, sparse, close → 85% danger
-  - [1, 1, 0]: [0.10, 0.90]   # Obstructed, dense, far → 90% danger
-  - [1, 1, 1]: [0.01, 0.99]   # Obstructed, dense, close → 99% danger (worst case)
+  # V=0, D=0
+  - condition: [0, 0, 0]  # Clear, Normal, Safe
+    probs: [0.95, 0.05]
+  - condition: [0, 0, 1]  # Clear, Normal, Dangerous
+    probs: [0.40, 0.60]
+  # V=0, D=1
+  - condition: [0, 1, 0]  # Clear, High, Safe
+    probs: [0.50, 0.50]
+  - condition: [0, 1, 1]  # Clear, High, Dangerous
+    probs: [0.20, 0.80]
+  # V=1, D=0
+  - condition: [1, 0, 0]  # Obstructed, Normal, Safe
+    probs: [0.40, 0.60]
+  - condition: [1, 0, 1]  # Obstructed, Normal, Dangerous
+    probs: [0.10, 0.90]
+  # V=1, D=1
+  - condition: [1, 1, 0]  # Obstructed, High, Safe
+    probs: [0.20, 0.80]
+  - condition: [1, 1, 1]  # Obstructed, High, Dangerous
+    probs: [0.01, 0.99]  # Worst case: P(Danger)=0.99
 
 # Thresholds used to bin continuous → binary
 thresholds:
