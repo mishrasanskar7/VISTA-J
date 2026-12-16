@@ -10,7 +10,8 @@
 [![License: CC BY 4.0](https://img.shields.io/badge/Dataset-CC%20BY%204.0-lightgrey.svg)](data/README.md)
 [![Paper](https://img.shields.io/badge/Paper-Ready%20for%20Submission-blueviolet)](docs/conference_submission.md)
 
->
+> **Computer Vision Research Project | MANIT Bhopal Summer Internship 2026**
+
 > **End-to-end drone-view traffic safety system for Indian uncontrolled junctions:** Detection → Tracking → Visibility Obstruction Index (VOI) → vTTC Conflict Analysis → Causal Bayesian XAI → Adaptive Digital Twin → Command Center Dashboard.
 
 ---
