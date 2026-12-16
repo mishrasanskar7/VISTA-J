@@ -11,7 +11,7 @@
 [![Paper](https://img.shields.io/badge/Paper-Ready%20for%20Submission-blueviolet)](docs/conference_submission.md)
 
 > **First-author conference paper (ready for submission) | MANIT Bhopal Internship (RPW/2026/013)**
-> 
+>
 > **End-to-end drone-view traffic safety system for Indian uncontrolled junctions:** Detection → Tracking → Visibility Obstruction Index (VOI) → vTTC Conflict Analysis → Causal Bayesian XAI → Adaptive Digital Twin → Command Center Dashboard.
 
 ---
@@ -19,12 +19,12 @@
 ## 🎯 Key Results at a Glance
 
 | Metric | Value | Context |
-|--------|-------|---------|
+| :--- | :--- | :--- |
 | **Detection mAP@50 (IJD test)** | **0.475** | +16.4% over VisDrone SOTA (0.408) |
 | **VOI–Accident Correlation** | **r = 0.97 (p < 0.001)** | 10 Indian junctions, MoRTH data |
 | **Causal Risk P(Danger\|V=1,D=1,P=1)** | **0.99** | Expert-calibrated CPT |
 | **End-to-end Latency** | **22.1 ms/frame (~45 FPS)** | RTX 3050 8GB, consumer drone MP4 input |
-| **Dataset (IJD)** | **1,129 frames, 38,396 boxes, 8 classes** | First public aerial dataset for Indian junctions |
+| **Dataset (IJD)** | **1,129 frames, 38,396 boxes, 12 classes** | First public aerial dataset for Indian junctions |
 
 ---
 
@@ -35,7 +35,7 @@ flowchart LR
     A[Drone MP4] --> B[YOLOv8 + SAHI\nDetection]
     B --> C[ByteTrack\nTracking]
     C --> D[Homography\nPixel→Meter]
-    D --> E[VOI Calculator\nViewshed Occlusion]
+    D --> E[VOI Calculator\nGeometric Cone + Occlusion]
     D --> F[vTTC + SSMs\nConflict Metrics]
     E --> G[Causal Bayesian\nNetwork XAI]
     F --> G
@@ -57,7 +57,7 @@ flowchart LR
 
 ### Install
 ```bash
-git clone https://github.com/mishrasankar7/VISTA-J.git
+git clone [https://github.com/mishrasankar7/VISTA-J.git](https://github.com/mishrasankar7/VISTA-J.git)
 cd VISTA-J
 pip install -r requirements.txt
 ```
@@ -87,16 +87,16 @@ python scripts/infer_sahi.py \
 ```bash
 python scripts/train_stage3.py \
   --data configs/data_ijd.yaml \
-  --hyp configs/hyperparams_stage3_ijd.yaml \
+  --cfg configs/hyperparams_stage3_ijd.yaml \
   --weights weights/stage2_jatayu_best_FINAL.pt \
   --epochs 100 --batch 4 --device 0
 ```
 
-### Train Risk Model (STGT)
+### Train Causal Bayesian Network
 ```bash
-python scripts/train_stgt.py \
+python scripts/train_causal_bn.py \
   --data validation/VISTA_J_FINAL_THESIS_SUMMARY.csv \
-  --config configs/digital_twin_sim.yaml
+  --config configs/causal_bn_cpt.yaml
 ```
 
 ---
@@ -106,26 +106,29 @@ python scripts/train_stgt.py \
 ### Per-Class AP@50 (IJD Test, 100 images, 3,039 instances)
 
 | Class | AP@50 | Train Instances | Test Instances |
-|-------|-------|-----------------|----------------|
+| :--- | :---: | :---: | :---: |
 | Pedestrian | 0.763 | 1,247 | 892 |
 | Car | 0.706 | 8,921 | 1,892 |
 | Auto-rickshaw | 0.621 | 4,532 | 987 |
-| Bus | 0.487 | 892 | 234 |
 | Truck | 0.541 | 1,234 | 289 |
+| Bus | 0.487 | 892 | 234 |
 | E-rickshaw | 0.426 | 11 | 378 |
+| Tractor-trolley | 0.583 | 1,021 | 212 |
 | Motorcycle | 0.304 | 2,189 | 456 |
 | Bicycle | 0.287 | 567 | 102 |
 | Cycle-rickshaw | 0.000 | 3 | 1 |
+| Tree occlusion zone | — | 421 | 0 |
+| Structure occlusion zone | — | 189 | 0 |
 | **Overall mAP@50** | **0.475** | — | — |
 | **mAP@50-95** | **0.330** | — | — |
 | **Precision / Recall** | **0.758 / 0.496** | — | — |
 
-> **Note:** E-rickshaw (11 train), cycle-rickshaw (1 test), and bicycle (0.2% test) are underrepresented — see Limitations.
+> **Note:** Occlusion zone classes have 0 test instances due to spatial stratification. E-rickshaw (11 train) and cycle-rickshaw (1 test) are underrepresented — see [Limitations & Future Work](#-limitations--future-work).
 
 ### SOTA Comparison (VisDrone Benchmark)
 
 | Method | Backbone | mAP@50 | Params | FPS (T4) |
-|--------|----------|--------|--------|----------|
+| :--- | :--- | :---: | :---: | :---: |
 | YOLOv5s | CSPDarknet | 0.382 | 7.2M | 85 |
 | YOLOv8n | CSPDarknet | 0.391 | 3.2M | 120 |
 | VisDrone SOTA (2023) | — | 0.408 | — | — |
@@ -134,24 +137,24 @@ python scripts/train_stgt.py \
 ### Ablation Study (Stage 3 Configuration)
 
 | Configuration | mAP@50 | Δ vs Best |
-|---------------|--------|-----------|
+| :--- | :---: | :---: |
 | Stage 3 only (scratch, 777 frames) | 0.213 | -26.2 pp |
 | Stage 1 → Stage 3 (skip JATAYU) | 0.341 | -13.4 pp |
 | Stage 1 → 2 → 3 (no freeze) | 0.438 | -3.7 pp |
 | **Stage 1 → 2 → 3 (freeze=6, AdamW, lr=5e-4)** | **0.475** | **Best** |
-| **+ SAHI inference** | **0.475+** | **+small obj recall** |
+| + SAHI inference | 0.475+ | +small obj recall |
 
 ---
 
 ## 🧠 Novel Contributions
 
 | # | Component | Innovation |
-|---|-----------|------------|
-| **S1** | **Indian Junction Dataset (IJD)** | First public aerial drone dataset for Indian uncontrolled junctions: 1,129 frames, 38,396 annotations, 8 India-specific classes (auto-rickshaw, e-rickshaw, cycle-rickshaw, tractor-trolley) from 24 real junction videos |
+| :---: | :--- | :--- |
+| **S1** | **Indian Junction Dataset (IJD)** | First public aerial drone dataset for Indian uncontrolled junctions: 1,129 frames, 38,396 annotations, 12 classes (8 vehicle/pedestrian + `auto_rickshaw`, `e_rickshaw`, `cycle_rickshaw`, `tractor_trolley` + 2 occlusion zones) from 24 real junction videos |
 | **S2** | **3-Stage Progressive Transfer Learning + SAHI** | VisDrone (aerial foundation) → JATAYU (Indian domain) → IJD (task-specific); `freeze=6` preserves Indian features; SAHI slicing for small objects |
-| **S3** | **Visibility Obstruction Index (VOI)** | Viewshed-based occlusion metric from detected shadow footprints: `VOI = min(Σ bbox_area / (H×W×α), 1.0)`, α=0.30; r=0.97 with MoRTH accident data (n=10 junctions, p<0.001) |
-| **S4** | **vTTC Conflict Metric** | VOI-weighted Time-to-Collision: `vTTC = TTC × (1−VOI)`; calibrated thresholds for Indian mixed traffic (TTC≤1.25s, PET≤−1.25s, DPET≤0.7s); spatial interaction graph |
-| **S5** | **Causal Bayesian Network + Counterfactual Planner** | 4-node CBN (Visibility, Density, Proximity → Risk); `P(Danger|V=1,D=1,P=1)=0.99`; real-time "what-if" safety gain % for infrastructure changes |
+| **S3** | **Visibility Obstruction Index (VOI)** | Geometric viewshed occlusion metric: 60° cone, 20m depth, $\alpha = 0.30$; $\text{VOI} = (\text{cone\_area} \cap \text{occlusion}) / \text{cone\_area}$; $r = 0.97$ with MoRTH accident data ($n = 10, p < 0.001$) |
+| **S4** | **vTTC Conflict Metric** | VOI-weighted Time-to-Collision: $\text{vTTC} = \text{TTC} \times (1 - \text{VOI})$; calibrated thresholds for Indian mixed traffic ($\text{TTC} \le 1.25\text{s}$, $\text{PET} \le -1.25\text{s}$, $\text{DPET} \le 0.7\text{s}$); spatial interaction graph |
+| **S5** | **Causal Bayesian Network + Counterfactual Planner** | 4-node CBN (`Visibility`, `Density`, `Proximity` → `Risk`); $P(\text{Danger} \mid V=1, D=1, P=1) = 0.99$; counterfactual intervention simulation for risk reduction |
 | **S6** | **Adaptive Digital Twin** | Monte Carlo BEV simulation from detected trajectories only (no road network model); what-if scenario analysis integrated in dashboard |
 
 ---
@@ -169,7 +172,7 @@ VISTA-J/
 ├── src/                    # Production modules
 │   ├── detection/          # YOLOv8 wrapper, SAHI, training
 │   ├── tracking/           # ByteTrack wrapper
-│   ├── risk_model/         # VOI, vTTC, SSMs, CBN, STGT, Digital Twin
+│   ├── risk_model/         # VOI, vTTC, SSMs, CBN, interaction_graph, Digital Twin
 │   ├── pipeline/           # Integrated VistaJFrameProcessor
 │   └── utils/              # Geometry, viz, IO
 ├── tests/                  # Unit tests (VOI, vTTC, CBN, homography, smoke)
@@ -186,19 +189,22 @@ VISTA-J/
 ## 🎥 Demo
 
 | Video | Description | Link |
-|-------|-------------|------|
+| :--- | :--- | :--- |
 | `demo_1.mp4` | Full pipeline: detection → tracking → VOI → vTTC → CBN risk → dashboard alerts | [GitHub Releases](https://github.com/mishrasankar7/VISTA-J/releases) |
 | `demo_2.mp4` | Coming soon — SAHI sliced inference on 4K | — |
 | `demo_3.mp4` | Coming soon — Counterfactual planner: tree removal simulation | — |
 
-**Watch the demo:** Download `demo_1.mp4` from Releases → run `python scripts/infer_video.py --input demo_1.mp4 --output out.mp4`
+**Watch the demo:** Download `demo_1.mp4` from [GitHub Releases](https://github.com/mishrasankar7/VISTA-J/releases) → run:
+```bash
+python scripts/infer_video.py --input demo_1.mp4 --output out.mp4
+```
 
 ---
 
 ## 📦 Weights (Download from Releases)
 
 | File | Stage | Source | Size |
-|------|-------|--------|------|
+| :--- | :--- | :--- | :---: |
 | `stage1_visdrone_best.pt` | Stage 1: VisDrone pretraining | YOLOv8m, 100 epochs, SGD, lr=0.01 | ~52 MB |
 | `stage2_jatayu_best_FINAL.pt` | Stage 2: JATAYU domain adaptation | YOLOv8m, 30 epochs, SGD, lr=0.01 | ~52 MB |
 | `stage3_ijd_best.pt` | Stage 3: IJD fine-tuning | YOLOv8m, 100 epochs, AdamW, lr=5e-4, freeze=6, batch=4 | ~52 MB |
@@ -214,7 +220,7 @@ bash scripts/download_weights.sh
 ## 📚 Documentation
 
 | File | Purpose |
-|------|---------|
+| :--- | :--- |
 | `docs/proposal.pdf` | Internship proposal |
 | `docs/literature_review.pdf` | 8-page review, 7 identified gaps |
 | `docs/resume_bullets.md` | Copy-paste ready CV bullets |
@@ -262,13 +268,13 @@ voi_threshold_obstructed: 0.40
 # V: VOI>0.4, D: count>60, P: dist<120px
 cpt:
   - [V=0, D=0, P=0]: [0.95, 0.05]  # Safe, Danger
-  - [V=0, D=0, P=1]: [0.70, 0.30]
-  - [V=0, D=1, P=0]: [0.60, 0.40]
+  - [V=0, D=0, P=1]: [0.40, 0.60]
+  - [V=0, D=1, P=0]: [0.50, 0.50]
   - [V=0, D=1, P=1]: [0.20, 0.80]
   - [V=1, D=0, P=0]: [0.40, 0.60]
-  - [V=1, D=0, P=1]: [0.15, 0.85]
-  - [V=1, D=1, P=0]: [0.10, 0.90]
-  - [V=1, D=1, P=1]: [0.01, 0.99]  # Worst case
+  - [V=1, D=0, P=1]: [0.10, 0.90]
+  - [V=1, D=1, P=0]: [0.20, 0.80]
+  - [V=1, D=1, P=1]: [0.01, 0.99]  # Worst case: P(Danger)=0.99
 ```
 
 ---
@@ -292,13 +298,14 @@ black src/ scripts/
 ## 📝 Limitations & Future Work
 
 | ID | Limitation | Impact | Planned Fix |
-|----|------------|--------|-------------|
+| :---: | :--- | :--- | :--- |
 | **L1** | Car 62.2% class imbalance → 346 FP on background | Model bias toward Car | Class-weighted loss, targeted collection |
 | **L2** | E-rickshaw (11 train), cycle-rickshaw (1 test) | Unreliable evaluation | Expand IJD to 10K frames, 500/class |
 | **L3** | Demo on non-Indian footage | Qualitative results not domain-matched | Live DJI deployment in Bhopal/Bhawanipatna |
 | **L4** | VOI validation n=10 junctions | Small sample for causal claim | Expand to 50+ junctions, learn CPT from data |
 | **L5** | Fixed altitude/nadir assumption | Scale errors if oblique/variable | Homography calibration pipeline |
 | **L6** | Expert-specified CPT (not learned) | Correlation-validated, not causality-proven | Learn CPT from accident records (FD3) |
+| **L7** | STGT model not validated in paper | Experimental only | Move to `experimental/` folder, mark in docs |
 
 ---
 
@@ -322,8 +329,8 @@ black src/ scripts/
 ## 📬 Contact
 
 | Author | Email | Affiliation |
-|--------|-------|-------------|
-| **Pramod Kumar Sahu** (1st author) | pramodsahu9232@gcekbpatna.ac.in / pramodsahu9232@gmail.com | GCE Kalahandi / MANIT Bhopal Intern |
+| :--- | :--- | :--- |
+| **Pramod Kumar Sahu (1st author)** | pramodsahu9232@gcekbpatna.ac.in / pramodsahu9232@gmail.com | GCE Kalahandi / MANIT Bhopal Intern |
 | **Sanskar Mishra** | mishrasanskar1728@gmail.com | KIIT / MANIT Bhopal Intern |
 | **Amit Kumar Yadav** | amitkumar88253058@gmail.com | KIIT / MANIT Bhopal Intern |
 | **Mradul Rathore** | mradulrathore3@gmail.com | OIST Bhopal / MANIT Bhopal Intern |
