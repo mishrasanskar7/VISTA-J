@@ -5,6 +5,7 @@ Builds the 8-dimensional feature matrix per vehicle pair for STGT input:
 [TTC, vTTC, DRAC, VOI, speed1, speed2, class1, class2]
 
 Integrates VOICalculator + vTTC functions → used by VistaJFrameProcessor.
+Matches: ByteTrack (supervision) output, PipelineConfig homography, VOI per lane.
 """
 
 from __future__ import annotations
@@ -13,11 +14,12 @@ import numpy as np
 from typing import List, Tuple, Dict, Optional
 from dataclasses import dataclass
 
-from .voi import VOICalculator, ApproachLaneConfig
+from .voi import VOICalculator
 from .vttc import (
     compute_ttc, compute_vttc, compute_drac, compute_pet,
-    compute_all_ssm, Position, Velocity, Trajectory
+    Position, Velocity, Trajectory
 )
+from utils.geometry import px_to_meters  # Shared utility
 
 
 @dataclass
@@ -39,9 +41,12 @@ class SSMFeatureExtractor:
     """
     Extracts pairwise SSM features for all vehicle pairs within conflict radius.
     
-    Pipeline:
-    1. VOICalculator computes per-lane VOI (smoothed over 30 frames)
-    2. For each track pair within conflict_radius_m:
+    Pipeline (per frame):
+    1. VistaJFrameProcessor calls update_tracks() with:
+       - ByteTrack tracks (dicts with track_id, bbox, bbox_cxcy, class_id, confidence, confirmed)
+       - Occlusion polygons (from detector classes 10, 11)
+       - H_matrix from PipelineConfig
+    2. For each track pair within conflict_radius_m (15m):
        - Compute TTC, vTTC (VOI-adjusted), DRAC
        - Compute PET/DPET from trajectory histories
        - Package into 8-dim feature vector
@@ -61,28 +66,26 @@ class SSMFeatureExtractor:
     
     def update_tracks(
         self,
-        deepsort_tracks: List,  # DeepSort track objects
-        occlusion_polys: List,   # Shapely polygons in world meters
-        H_matrix: np.ndarray     # Homography: pixel → world meters
+        tracks: List[Dict],           # ByteTrack output: list of dicts with track_id, bbox, bbox_cxcy, class_id, confidence, confirmed
+        occlusion_polys: List,        # Shapely polygons in world meters (from detector classes 10, 11)
+        H_matrix: np.ndarray          # Homography: pixel → world meters (from PipelineConfig)
     ) -> Dict[int, TrackState]:
         """
-        Update internal track states from DeepSORT + homography + VOI.
+        Update internal track states from ByteTrack + homography + VOI.
         
         Called once per frame by VistaJFrameProcessor.
         """
         new_states = {}
         
-        for track in deepsort_tracks:
-            if not track.is_confirmed():
+        for tr in tracks:
+            if not tr.get("confirmed", True):
                 continue
             
-            tid = track.track_id
-            x1, y1, x2, y2 = track.to_ltrb()
-            cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-            
-            # Pixel → world meters via homography
-            pos_m = self._px_to_meters((cx, cy), H_matrix)
-            cls_id = track.get_det_class()
+            tid = tr["track_id"]
+            # ByteTrack output has bbox_cxcy (center) and bbox (xyxy)
+            cx, cy = tr.get("bbox_cxcy", (0, 0))
+            pos_m = px_to_meters((cx, cy), H_matrix)
+            cls_id = tr.get("class_id", -1)
             
             # Velocity from position history
             if tid in self.tracks:
@@ -92,7 +95,6 @@ class SSMFeatureExtractor:
                     (pos_m[1] - prev.pos_m[1]) * self.fps
                 )
                 history = prev.history_m + [pos_m]
-                # Keep last 30 frames
                 if len(history) > 30:
                     history = history[-30:]
             else:
@@ -115,15 +117,8 @@ class SSMFeatureExtractor:
         self.tracks = new_states
         return self.tracks
     
-    @staticmethod
-    def _px_to_meters(px_point: Tuple[float, float], H: np.ndarray) -> Tuple[float, float]:
-        """Homography transform: pixel → world meters."""
-        pt = np.array([[px_point[0], px_point[1], 1.0]]).T
-        world_pt = H @ pt
-        return (world_pt[0, 0] / world_pt[2, 0], world_pt[1, 0] / world_pt[2, 0])
-    
     def build_conflict_pairs(self) -> List[Tuple[int, int]]:
-        """Find all track pairs within conflict_radius_m."""
+        """Find all track pairs within conflict_radius_m (15m default)."""
         ids = list(self.tracks.keys())
         pairs = []
         
@@ -137,7 +132,7 @@ class SSMFeatureExtractor:
         return pairs
     
     def extract_pair_features(self, id1: int, id2: int) -> Dict:
-        """Extract 8-dim feature vector for a track pair."""
+        """Extract 8-dim feature vector for a track pair (+ extra for debugging)."""
         t1, t2 = self.tracks[id1], self.tracks[id2]
         
         # Current state SSMs
@@ -148,7 +143,7 @@ class SSMFeatureExtractor:
         speed1 = float(np.linalg.norm(t1.vel_m))
         speed2 = float(np.linalg.norm(t2.vel_m))
         
-        # PET/DPET from trajectory histories (if available)
+        # PET/DPET from trajectory histories
         conflict_point = (
             (t1.pos_m[0] + t2.pos_m[0]) / 2,
             (t1.pos_m[1] + t2.pos_m[1]) / 2
@@ -170,7 +165,7 @@ class SSMFeatureExtractor:
     
     def frame_feature_matrix(self) -> Tuple[np.ndarray, List[Tuple[int, int]]]:
         """
-        Build feature matrix for current frame.
+        Build 8-dim feature matrix for current frame.
         
         Returns
         -------
@@ -195,7 +190,6 @@ class SSMFeatureExtractor:
         return np.array(feats, dtype=np.float32), pairs
 
 
-# Example usage
 if __name__ == "__main__":
     print("SSMFeatureExtractor module ready")
     print("Import in vista_j_frame_processor.py as:")
