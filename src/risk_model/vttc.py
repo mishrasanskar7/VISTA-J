@@ -4,8 +4,7 @@ VISTA-J Surrogate Safety Measures (SSM) & vTTC Module
 Implements Time-to-Collision (TTC), visibility-adjusted TTC (vTTC),
 Deceleration Rate to Avoid Crash (DRAC), and Post-Encroachment Time (PET).
 
-Reference: configs/voi_calibration.yaml for VOI adjustment factor (0.5).
-Novel contribution: vTTC = TTC * (1 - 0.5 * VOI) — validated against MoRTH data.
+Reference: Paper Section VII-B (Eq 2): vTTC = TTC * (1.0 - VOI)
 """
 
 from __future__ import annotations
@@ -18,12 +17,10 @@ Position = Tuple[float, float]
 Velocity = Tuple[float, float]
 Trajectory = List[Position]
 
-
 # Default thresholds from paper / configs
 DEFAULT_TTC_THRESHOLD = 1.25      # seconds
 DEFAULT_PET_THRESHOLD = -1.25     # seconds (negative = encroachment)
 DEFAULT_DPET_THRESHOLD = 0.7      # seconds
-DEFAULT_VOI_REACTION_FACTOR = 0.5  # vTTC = TTC * (1 - VOI * 0.5)
 DEFAULT_CONFLICT_RADIUS_M = 15.0
 DEFAULT_PET_RADIUS_M = 2.0
 DEFAULT_FPS = 30
@@ -40,18 +37,6 @@ def compute_ttc(
     
     TTC = distance / closing_speed (when closing_speed > 0)
     Returns +inf if objects are diverging or stationary relative to each other.
-    
-    Parameters
-    ----------
-    pos1, pos2 : (x, y)
-        Current positions in world meters
-    vel1, vel2 : (vx, vy)
-        Current velocities in m/s
-        
-    Returns
-    -------
-    float
-        TTC in seconds, or np.inf if no collision course
     """
     rel_pos = np.array(pos2) - np.array(pos1)
     rel_vel = np.array(vel1) - np.array(vel2)
@@ -69,11 +54,11 @@ def compute_ttc(
     return float(rel_pos_norm / closing_speed)
 
 
-def compute_vttc(ttc: float, voi: float, reaction_factor: float = DEFAULT_VOI_REACTION_FACTOR) -> float:
+def compute_vttc(ttc: float, voi: float) -> float:
     """
     Compute visibility-adjusted TTC (vTTC) — VISTA-J's novel metric.
     
-    vTTC = TTC * (1 - reaction_factor * VOI)
+    Paper Eq 2: vTTC = TTC * (1.0 - VOI)
     
     When visibility is obstructed (VOI > 0), drivers react later,
     effectively reducing the available time to collision.
@@ -84,8 +69,6 @@ def compute_vttc(ttc: float, voi: float, reaction_factor: float = DEFAULT_VOI_RE
         Base Time-to-Collision in seconds (np.inf if diverging)
     voi : float
         Visibility Obstruction Index in [0, 1]
-    reaction_factor : float, default=0.5
-        How much VOI reduces effective reaction time (from configs/voi_calibration.yaml)
         
     Returns
     -------
@@ -98,8 +81,8 @@ def compute_vttc(ttc: float, voi: float, reaction_factor: float = DEFAULT_VOI_RE
     # Clamp VOI to valid range
     voi = max(0.0, min(1.0, voi))
     
-    reaction = 1.0 - (reaction_factor * voi)
-    return float(ttc * reaction)
+    # Paper Eq 2: vTTC = TTC * (1.0 - VOI)
+    return float(ttc * (1.0 - voi))
 
 
 def compute_drac(
@@ -113,18 +96,6 @@ def compute_drac(
     
     DRAC = relative_speed / TTC (when TTC > 0)
     Returns 0.0 if no collision course or TTC <= 0.
-    
-    Parameters
-    ----------
-    pos1, pos2 : (x, y)
-        Current positions in world meters
-    vel1, vel2 : (vx, vy)
-        Current velocities in m/s
-        
-    Returns
-    -------
-    float
-        Required deceleration in m/s² to avoid collision, or 0.0 if safe
     """
     ttc = compute_ttc(pos1, vel1, pos2, vel2)
     
@@ -139,8 +110,8 @@ def compute_pet(
     traj1: Trajectory,
     traj2: Trajectory,
     conflict_point: Position,
-    radius_m: float = DEFAULT_PET_RADIUS_M,
-    dt: float = 1.0 / DEFAULT_FPS
+    radius_m: float = 2.0,
+    dt: float = 1.0 / 30.0
 ) -> float:
     """
     Compute Post-Encroachment Time (PET) between two trajectories.
@@ -149,26 +120,9 @@ def compute_pet(
     enters/exits a radius around the conflict point.
     
     Negative PET indicates spatial overlap (encroachment).
-    
-    Parameters
-    ----------
-    traj1, traj2 : List[(x, y)]
-        Sequences of positions in world meters (chronological)
-    conflict_point : (x, y)
-        Conflict zone center in world meters
-    radius_m : float, default=2.0
-        Radius around conflict point to consider "in conflict zone"
-    dt : float, default=1/30
-        Time step between trajectory points (seconds)
-        
-    Returns
-    -------
-    float
-        PET in seconds (negative = overlap), or np.inf if no conflict
     """
     cp = np.array(conflict_point)
     
-    # Find first entry time for each trajectory
     t1_enter = None
     t1_exit = None
     t2_enter = None
@@ -188,19 +142,14 @@ def compute_pet(
                 t2_enter = i * dt
             t2_exit = i * dt
     
-    # No overlap if either never enters
     if t1_enter is None or t2_enter is None:
         return float(np.inf)
     
-    # PET = time between first exit and second entry
-    # If t1 exits before t2 enters: positive PET (safe)
-    # If they overlap: negative PET (conflict)
     if t1_exit < t2_enter:
         return float(t2_enter - t1_exit)
     elif t2_exit < t1_enter:
         return float(t1_enter - t2_exit)
     else:
-        # Overlap - return negative penetration time
         overlap_start = max(t1_enter, t2_enter)
         overlap_end = min(t1_exit, t2_exit)
         return float(-(overlap_end - overlap_start))
@@ -210,15 +159,13 @@ def compute_dpet(
     traj1: Trajectory,
     traj2: Trajectory,
     conflict_point: Position,
-    radius_m: float = DEFAULT_PET_RADIUS_M,
-    dt: float = 1.0 / DEFAULT_FPS
+    radius_m: float = 2.0,
+    dt: float = 1.0 / 30.0
 ) -> float:
     """
-    Compute Deceleration-based PET (DPET) - time to collision at current deceleration.
-    
-    Simplified: assumes constant deceleration from current speed to stop at conflict point.
+    Compute Deceleration-based PET (DPET).
+    Currently returns PET as proxy (full DPET requires deceleration profiles).
     """
-    # For now, return PET as proxy (full DPET requires deceleration profiles)
     return compute_pet(traj1, traj2, conflict_point, radius_m, dt)
 
 
@@ -226,15 +173,11 @@ def is_conflict(
     ttc: float,
     pet: float,
     dpet: float,
-    ttc_thresh: float = DEFAULT_TTC_THRESHOLD,
-    pet_thresh: float = DEFAULT_PET_THRESHOLD,
-    dpet_thresh: float = DEFAULT_DPET_THRESHOLD
+    ttc_thresh: float = 1.25,
+    pet_thresh: float = -1.25,
+    dpet_thresh: float = 0.7
 ) -> bool:
-    """
-    Determine if a vehicle pair constitutes a conflict based on SSM thresholds.
-    
-    From paper: TTC < 1.25s OR PET < -1.25s OR DPET < 0.7s
-    """
+    """Determine if a vehicle pair constitutes a conflict based on SSM thresholds."""
     if ttc != np.inf and ttc < ttc_thresh:
         return True
     if pet != np.inf and pet < pet_thresh:
@@ -254,11 +197,7 @@ def compute_all_ssm(
     traj2: Optional[Trajectory] = None,
     conflict_point: Optional[Position] = None
 ) -> dict:
-    """
-    Compute all Surrogate Safety Measures for a vehicle pair.
-    
-    Returns dict with: TTC, vTTC, DRAC, PET, DPET, is_conflict
-    """
+    """Compute all Surrogate Safety Measures for a vehicle pair."""
     ttc = compute_ttc(pos1, vel1, pos2, vel2)
     vttc = compute_vttc(ttc, voi)
     drac = compute_drac(pos1, vel1, pos2, vel2)
@@ -283,39 +222,38 @@ def compute_all_ssm(
     }
 
 
-# Example usage and unit tests
 if __name__ == "__main__":
     print("Testing SSM functions...")
     
     # Test 1: Head-on collision course
-    pos1, vel1 = (0.0, 0.0), (5.0, 0.0)   # Car moving east at 5 m/s
-    pos2, vel2 = (15.0, 0.0), (-3.0, 0.0)  # Motorcycle moving west at 3 m/s
+    pos1, vel1 = (0.0, 0.0), (5.0, 0.0)
+    pos2, vel2 = (15.0, 0.0), (-3.0, 0.0)
     
     ttc = compute_ttc(pos1, vel1, pos2, vel2)
     print(f"Test 1 - Head-on: TTC = {ttc:.2f}s")
     assert abs(ttc - 1.875) < 0.01, f"Expected 1.875, got {ttc}"
     
-    # Test 2: vTTC with VOI=0.6 (60% obstructed)
+    # Test 2: vTTC with VOI=0.6 (60% obstructed) - PAPER FORMULA: vTTC = TTC * (1 - VOI)
     vttc = compute_vttc(ttc, voi=0.6)
     print(f"Test 2 - vTTC with VOI=0.6: {vttc:.2f}s")
-    assert abs(vttc - 1.3125) < 0.01, f"Expected 1.3125, got {vttc}"
+    assert abs(vttc - 0.75) < 0.01, f"Expected 0.75 (1.875 * 0.4), got {vttc}"
     
     # Test 3: DRAC
     drac = compute_drac(pos1, vel1, pos2, vel2)
     print(f"Test 3 - DRAC: {drac:.2f} m/s²")
     assert abs(drac - 4.267) < 0.01, f"Expected 4.267, got {drac}"
     
-    # Test 4: Diverging vehicles (no collision)
+    # Test 4: Diverging vehicles
     pos3, vel3 = (0.0, 0.0), (5.0, 0.0)
-    pos4, vel4 = (15.0, 0.0), (3.0, 0.0)  # Both moving east
+    pos4, vel4 = (15.0, 0.0), (3.0, 0.0)
     
     ttc_div = compute_ttc(pos3, vel3, pos4, vel4)
     print(f"Test 4 - Diverging: TTC = {ttc_div}")
     assert ttc_div == np.inf, f"Expected inf, got {ttc_div}"
     
     # Test 5: PET with overlapping trajectories
-    traj_a = [(i * 0.5, 0) for i in range(20)]      # Enters conflict at t=0
-    traj_b = [(10 - i * 0.5, 0) for i in range(20)]  # Enters conflict at t=0
+    traj_a = [(i * 0.5, 0) for i in range(20)]
+    traj_b = [(10 - i * 0.5, 0) for i in range(20)]
     conflict_pt = (5.0, 0.0)
     
     pet = compute_pet(traj_a, traj_b, conflict_pt, radius_m=2.0, dt=1/30)
