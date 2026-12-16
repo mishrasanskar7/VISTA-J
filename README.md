@@ -11,7 +11,11 @@
 [![Paper](https://img.shields.io/badge/Paper-Ready%20for%20Submission-blueviolet)](docs/conference_submission.md)
 
 > **Computer Vision Research Project | MANIT Bhopal Summer Internship 2026**
+<<<<<<< Updated upstream
 
+=======
+>
+>>>>>>> Stashed changes
 > **End-to-end drone-view traffic safety system for Indian uncontrolled junctions:** Detection → Tracking → Visibility Obstruction Index (VOI) → vTTC Conflict Analysis → Causal Bayesian XAI → Adaptive Digital Twin → Command Center Dashboard.
 
 ---
@@ -341,3 +345,4 @@ black src/ scripts/
 ---
 
 ⭐ **Star this repo if you find it useful for Indian traffic safety research!**
+
