@@ -30,12 +30,12 @@ def train_yolo(
     name: str = "stage3_ijd",
     exist_ok: bool = True,
     patience: int = 50,
-    save_period: int = -1,
+    save_period: int = 5,          # Fixed: was -1, hyperparams says 5
     seed: int = 42,
     deterministic: bool = True,
     single_cls: bool = False,
     rect: bool = False,
-    workers: int = 4,
+    workers: int = 0,              # Fixed: was 4, hyperparams says 0 (Windows)
     **kwargs,
 ):
     """
@@ -62,17 +62,17 @@ def train_yolo(
         mosaic=mosaic,
         mixup=mixup,
         copy_paste=copy_paste,
-        device=device,
+        device=device,              # Fixed: now in signature
         project=project,
         name=name,
         exist_ok=exist_ok,
         patience=patience,
-        save_period=save_period,
+        save_period=save_period,    # Fixed: now 5
         seed=seed,
         deterministic=deterministic,
         single_cls=single_cls,
         rect=rect,
-        workers=workers,
+        workers=workers,            # Fixed: now 0
         verbose=True,
         **kwargs,
     )
