@@ -94,12 +94,19 @@ class ByteTrackWrapper:
         tracked = []
         for target in online_targets:
             tlbr = target.tlbr  # [x1, y1, x2, y2]
+            cx = float((tlbr[0] + tlbr[2]) / 2.0)
+            cy = float((tlbr[1] + tlbr[3]) / 2.0)
             tracked.append({
                 "xyxy": tlbr.astype(float),
+                "bbox": tlbr.astype(float),
+                "bbox_cxcy": (cx, cy),
                 "conf": float(target.score),
+                "confidence": float(target.score),
                 "cls": int(target.class_id),
-                "cls_name": detections[0].get("cls_name", str(target.class_id)),  # approximate
+                "class_id": int(target.class_id),
+                "cls_name": detections[0].get("cls_name", str(target.class_id)),
                 "track_id": int(target.track_id),
+                "confirmed": True,
             })
         
         return tracked
@@ -141,9 +148,15 @@ class UltralyticsByteTrack:
             for i in range(len(xyxy)):
                 tracked.append({
                     "xyxy": xyxy[i].astype(float),
+                    "bbox": xyxy[i].astype(float),
+                    "bbox_cxcy": (float((xyxy[i][0] + xyxy[i][2]) / 2.0),
+                                  float((xyxy[i][1] + xyxy[i][3]) / 2.0)),
                     "conf": float(conf[i]),
+                    "confidence": float(conf[i]),
                     "cls": int(cls[i]),
+                    "class_id": int(cls[i]),
                     "cls_name": names[int(cls[i])],
                     "track_id": int(ids[i]),
+                    "confirmed": True,
                 })
         return tracked
