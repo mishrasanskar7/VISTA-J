@@ -1,0 +1,138 @@
+# .github/workflows/ci.yml
+# VISTA-J Continuous Integration Pipeline
+# Runs on every push and pull request
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint-and-test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    
+    steps:
+      # 1. Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Python
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          # Install test dependencies
+          pip install pytest pytest-cov
+
+      # 3. Lint with Ruff
+      - name: Lint with Ruff
+        run: |
+          ruff check src/ scripts/ --output-format=github
+          # Also check for formatting issues
+          ruff format --check src/ scripts/
+
+      # 4. Type check (optional, if mypy configured)
+      # - name: Type check with mypy
+      #   run: mypy src/ --ignore-missing-imports
+
+      # 4. Run unit tests
+      - name: Run unit tests
+        run: |
+          pytest tests/ -v --tb=short --cov=src --cov-report=xml --cov-fail-under=60
+
+      # 5. Upload coverage
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          files: ./coverage.xml
+          flags: unittests
+          name: vista-j-coverage
+
+      # 6. Verify key imports work
+      - name: Verify critical imports
+        run: |
+          python -c "
+          from src.pipeline.core import VistaJFrameProcessor, PipelineConfig
+          from src.detection.model import VISTAJDetector, SAHIInferencer
+          from src.tracking.bytetrack_wrapper import ByteTrackWrapper
+          from risk_model.voi import VOICalculator
+          from risk_model.vttc import compute_ttc, compute_vttc
+          from risk_model.causal_bn import CausalBN, get_causal_bn
+          from risk_model.ssm import SSMFeatureExtractor
+          from risk_model.digital_twin import get_digital_twin
+          from utils.geometry import px_to_meters
+          from utils.viz import draw_risk_overlay
+          from utils.io import create_video_writer
+          print('✅ All critical imports successful')
+          "
+
+      # 7. Quick smoke test (CPU only)
+      - name: Smoke test pipeline
+        run: |
+          python -c "
+          import torch
+          import numpy as np
+          from src.pipeline.core import VistaJFrameProcessor, PipelineConfig
+          
+          cfg = PipelineConfig(det_conf_thresh=0.25, det_iou_thresh=0.45, det_imgsz=640,
+                               track_thresh=0.25, track_buffer=30, match_thresh=0.8,
+                               conflict_radius_m=15.0, fps=30,
+                               use_causal_bn=True, use_digital_twin=True)
+          
+          processor = VistaJFrameProcessor(PipelineConfig(
+              det_conf_thresh=0.25, det_iou_thresh=0.45, det_imgsz=640,
+              track_thresh=0.25, track_buffer=30, match_thresh=0.8,
+              conflict_radius_m=15.0, fps=30, use_causal_bn=True, use_digital_twin=True
+          ))
+          
+          # Dummy frame
+          frame = np.zeros((480, 640, 3), dtype=np.uint8)
+          result = processor.process_frame(frame)
+          
+          assert result.frame_idx == 1
+          assert isinstance(result.tracks, list)
+          assert isinstance(result.voi_per_lane, dict)
+          print('✅ Pipeline smoke test passed')
+          "
+
+  # Separate job for Windows-specific checks (optional)
+  windows-check:
+    name: Windows Compatibility Check
+    runs-on: windows-latest
+    if: github.event_name == 'pull_request'
+    timeout-minutes: 10
+    
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: pip install -r requirements.txt pytest
+      - name: Run tests on Windows
+        run: pytest tests/ -v --tb=short -x
+
+  # Notify on failure (optional)
+  notify:
+    name: Notify on Failure
+    needs: [lint-and-test]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send failure notification
+        run: echo "CI failed - check GitHub Actions tab"
+        # Add Slack/Discord/Email notification here if desired
