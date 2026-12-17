@@ -11,11 +11,7 @@
 [![Paper](https://img.shields.io/badge/Paper-Ready%20for%20Submission-blueviolet)](docs/conference_submission.md)
 
 > **Computer Vision Research Project | MANIT Bhopal Summer Internship 2026**
-<<<<<<< Updated upstream
-
-=======
 >
->>>>>>> Stashed changes
 > **End-to-end drone-view traffic safety system for Indian uncontrolled junctions:** Detection → Tracking → Visibility Obstruction Index (VOI) → vTTC Conflict Analysis → Causal Bayesian XAI → Adaptive Digital Twin → Command Center Dashboard.
 
 ---
@@ -67,6 +63,23 @@ pip install -r requirements.txt
 # For experimental STGT:
 pip install torch-geometric==2.6.1
 ```
+
+## ⚠️ Windows Users
+
+> **Make is a Unix tool** — it doesn't work in Windows `cmd.exe` or PowerShell by default.
+
+**Use Git Bash instead** (installed with [Git for Windows](https://git-scm.com/download/win)):
+
+```bash
+# Open Git Bash, then:
+cd path/to/VISTA-J
+make help
+make infer INPUT_VIDEO=assets/demo_1.mp4
+```
+
+Or use **VS Code → Terminal → Select Git Bash as default shell**.
+
+**Alternative:** WSL2 (`wsl --install`) or `mingw32-make` (via `choco install mingw`).
 
 ### Download Weights (from Releases)
 ```bash
@@ -345,4 +358,3 @@ black src/ scripts/
 ---
 
 ⭐ **Star this repo if you find it useful for Indian traffic safety research!**
-
