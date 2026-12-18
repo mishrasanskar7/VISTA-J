@@ -7,7 +7,7 @@ Usage:
     python scripts/infer_sahi.py \
         --input assets/demo_1.mp4 \
         --output outputs/demo_1_sahi.mp4 \
-        --weights weights/VISTA-J_Final_Weights.pt \
+        --weights weights/VISTA_J_FINAL.pt \
         --config configs/sahi_inference.yaml \
         --homography configs/homography.npy
 """

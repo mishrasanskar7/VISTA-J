@@ -7,7 +7,7 @@ Usage:
     python scripts/infer_video.py \
         --input assets/demo_1.mp4 \
         --output outputs/demo_1_annotated.mp4 \
-        --weights weights/VISTA-J_Final_Weights.pt \
+        --weights weights/VISTA_J_FINAL.pt \
         --config configs/hyperparams_stage3_ijd.yaml \
         --homography configs/homography.npy
 """

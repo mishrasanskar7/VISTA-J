@@ -27,8 +27,8 @@ DATA_YAML := $(CONFIGS)/data_ijd.yaml
 HYP_YAML := $(CONFIGS)/hyperparams_stage3_ijd.yaml
 SAHI_YAML := $(CONFIGS)/sahi_inference.yaml
 STAGE2_WEIGHTS := $(WEIGHTS)/stage2_jatayu_best_FINAL.pt
-STAGE3_WEIGHTS := $(WEIGHTS)/vista_j_stage3_ijd_best.pt
-FINAL_WEIGHTS := $(WEIGHTS)/VISTA-J_Final_Weights.pt
+STAGE3_WEIGHTS := $(WEIGHTS)/best.pt
+FINAL_WEIGHTS := $(WEIGHTS)/VISTA_J_FINAL.pt
 
 # Default inference args
 INPUT_VIDEO ?= $(ASSETS)/demo_1.mp4

@@ -4,17 +4,17 @@
 
 set -e
 
-REPO="mishrasankar7/VISTA-J"
+REPO="mishrasanskar7/VISTA-J"
 RELEASE_TAG="weights-v1"   # ← change when you create the release
 WEIGHTS_DIR="weights"
 
 mkdir -p "$WEIGHTS_DIR"
 
 files=(
-  "stage1_visdrone_best.pt"
-  "stage2_jatayu_best_FINAL.pt"
-  "stage3_ijd_best.pt"
-  "VISTA-J_Final_Weights.pt"
+  "stage2_jatayu_best_FINAL.zip"
+  "stage3_ijd_best.zip"
+  "stage3_ijd_last.zip"
+  "vista_j_final.zip"
 )
 
 echo "Downloading weights from $REPO @ $RELEASE_TAG ..."
@@ -24,8 +24,13 @@ for f in "${files[@]}"; do
   if [ -f "$out" ]; then
     echo "✓ $f already exists, skipping"
   else
-    echo "⬇ $f"
+    echo "↓ $f"
     curl -L -o "$out" "$url"
+  fi
+
+  if [[ "$f" == *.zip ]]; then
+    echo "Extracting $f..."
+    unzip -o "$out" -d "$WEIGHTS_DIR"
   fi
 done
 

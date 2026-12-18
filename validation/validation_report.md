@@ -298,7 +298,7 @@ This report presents the comprehensive validation results for the VISTA-J system
 
 | Artifact | Location | Verified |
 |----------|----------|----------|
-| Stage 3 best weights | `weights/vista_j_stage3_ijd_best.pt` | ✅ |
+| Stage 3 best weights | `weights/best.pt` | ✅ |
 | Stage 2 JATAYU weights | `weights/stage2_jatayu_best_FINAL.pt` | ✅ |
 | Stage 1 VisDrone weights | `weights/stage1_visdrone_best.pt` | ✅ |
 | IJD dataset config | `configs/data_ijd.yaml` | ✅ |

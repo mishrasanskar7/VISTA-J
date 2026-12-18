@@ -15,9 +15,9 @@ The release provides **4 zip files** that must be extracted to obtain the `.pt` 
 | Zip File | Extracts To | Size | Description |
 | :--- | :--- | :---: | :--- |
 | `stage2_jatayu_best_FINAL.zip` | `stage2_jatayu_best_FINAL.pt` | ~45.8 MB | Stage 2: JATAYU domain adaptation (YOLOv8m, SGD, lr=0.01, 30 epochs) |
-| `stage3_ijd_best.zip` | `vista_j_stage3_ijd_best.pt` | ~45.8 MB | **Main inference weight** — Stage 3 (IJD) best, mAP@50=0.475 |
-| `stage3_ijd_last.zip` | `vista_j_stage3_ijd_last.pt` | ~45.8 MB | Stage 3 (IJD) last epoch checkpoint |
-| `vista_j_final.zip` | `vista_j_final.pt` | ~45.8 MB | **Production model** — Final Stage 3 model (alias of best) |
+| `stage3_ijd_best.zip` | `best.pt` | ~45.8 MB | **Main inference weight** — Stage 3 (IJD) best, mAP@50=0.475 |
+| `stage3_ijd_last.zip` | `last.pt` | ~45.8 MB | Stage 3 (IJD) last epoch checkpoint |
+| `vista_j_final.zip` | `VISTA_J_FINAL.pt` | ~45.8 MB | **Production model** — Final Stage 3 model (alias of best) |
 
 ---
 
@@ -48,7 +48,7 @@ ls -la *.pt
 # stage2_jatayu_best_FINAL.pt
 # best.pt
 # last.pt
-# VISTA__FINAL.pt
+# VISTA_J_FINAL.pt
 ```
 
 ---

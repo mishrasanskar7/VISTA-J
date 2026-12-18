@@ -57,7 +57,7 @@ flowchart LR
 
 ### Install
 ```bash
-git clone [https://github.com/mishrasankar7/VISTA-J.git](https://github.com/mishrasankar7/VISTA-J.git)
+git clone [https://github.com/mishrasanskar7/VISTA-J.git](https://github.com/mishrasanskar7/VISTA-J.git)
 cd VISTA-J
 pip install -r requirements.txt
 # For experimental STGT:
@@ -93,7 +93,7 @@ bash scripts/download_weights.sh
 python scripts/infer_video.py \
   --input assets/demo_1.mp4 \
   --output outputs/demo_1_annotated.mp4 \
-  --weights weights/VISTA-J_Final_Weights.pt \
+  --weights weights/VISTA_J_FINAL.pt \
   --config configs/sahi_inference.yaml
 
 # Option 2: SAHI sliced inference for 4K input
@@ -209,11 +209,11 @@ VISTA-J/
 
 | Video | Description | Link |
 | :--- | :--- | :--- |
-| `demo_1.mp4` | Full pipeline: detection → tracking → VOI → vTTC → CBN risk → dashboard alerts | [GitHub Releases](https://github.com/mishrasankar7/VISTA-J/releases) |
+| `demo_1.mp4` | Full pipeline: detection → tracking → VOI → vTTC → CBN risk → dashboard alerts | [GitHub Releases](https://github.com/mishrasanskar7/VISTA-J/releases) |
 | `demo_2.mp4` | Coming soon — SAHI sliced inference on 4K | — |
 | `demo_3.mp4` | Coming soon — Counterfactual planner: tree removal simulation | — |
 
-**Watch the demo:** Download `demo_1.mp4` from [GitHub Releases](https://github.com/mishrasankar7/VISTA-J/releases) → run:
+**Watch the demo:** Download `demo_1.mp4` from [GitHub Releases](https://github.com/mishrasanskar7/VISTA-J/releases) → run:
 ```bash
 python scripts/infer_video.py --input demo_1.mp4 --output out.mp4
 ```
@@ -227,7 +227,7 @@ python scripts/infer_video.py --input demo_1.mp4 --output out.mp4
 | `stage1_visdrone_best.pt` | Stage 1: VisDrone pretraining | YOLOv8m, 100 epochs, SGD, lr=0.01 | ~52 MB |
 | `stage2_jatayu_best_FINAL.pt` | Stage 2: JATAYU domain adaptation | YOLOv8m, 30 epochs, SGD, lr=0.01 | ~52 MB |
 | `stage3_ijd_best.pt` | Stage 3: IJD fine-tuning | YOLOv8m, 100 epochs, AdamW, lr=5e-4, freeze=6, batch=4 | ~52 MB |
-| `VISTA-J_Final_Weights.pt` | Production (copy of stage3 best) | — | ~52 MB |
+| `VISTA_J_FINAL.pt` | Production (copy of stage3 best) | — | ~52 MB |
 
 ```bash
 # Download all
