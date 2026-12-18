@@ -74,7 +74,7 @@ pip install torch-geometric==2.6.1
 # Open Git Bash, then:
 cd path/to/VISTA-J
 make help
-make infer INPUT_VIDEO=assets/demo_1.mp4
+make infer INPUT_VIDEO=assets/vista_j_final_planning_report.mp4
 ```
 
 Or use **VS Code → Terminal → Select Git Bash as default shell**.
@@ -84,22 +84,23 @@ Or use **VS Code → Terminal → Select Git Bash as default shell**.
 ### Download Weights (from Releases)
 ```bash
 bash scripts/download_weights.sh
-# Places 4 .pt files in weights/
+# Downloads the 4 release zips and extracts the .pt files into weights/
 ```
 
 ### Run Demo on Your Video
 ```bash
 # Option 1: Single video inference (full pipeline)
 python scripts/infer_video.py \
-  --input assets/demo_1.mp4 \
-  --output outputs/demo_1_annotated.mp4 \
+  --input assets/vista_j_final_planning_report.mp4 \
+  --output outputs/vista_j_final_planning_report_annotated.mp4 \
   --weights weights/VISTA_J_FINAL.pt \
   --config configs/sahi_inference.yaml
 
 # Option 2: SAHI sliced inference for 4K input
 python scripts/infer_sahi.py \
-  --input assets/demo_1.mp4 \
-  --output outputs/demo_1_sahi.mp4
+  --input assets/vista_j_final_planning_report.mp4 \
+  --output outputs/vista_j_final_planning_report_sahi.mp4 \
+  --weights weights/VISTA_J_FINAL.pt
 ```
 
 ### Train Stage 3 (IJD Fine-tuning)
@@ -205,32 +206,46 @@ VISTA-J/
 
 ---
 
-## 🎥 Demo
+## 🎥 Demo Videos (Available in Release `demo-v1`)
 
-| Video | Description | Link |
-| :--- | :--- | :--- |
-| `demo_1.mp4` | Full pipeline: detection → tracking → VOI → vTTC → CBN risk → dashboard alerts | [GitHub Releases](https://github.com/mishrasanskar7/VISTA-J/releases) |
-| `demo_2.mp4` | Coming soon — SAHI sliced inference on 4K | — |
-| `demo_3.mp4` | Coming soon — Counterfactual planner: tree removal simulation | — |
+| Video File | Description | Size |
+| :--- | :--- | :---: |
+| `vista_j_final_planning_report.mp4` | Final planning report walkthrough | 93.7 MB |
+| `vista_j_interaction_graph.mp4` | Spatial interaction graph visualization | 105 MB |
+| `vista_j_dashboard_complete.mp4` | Command center dashboard demo | 22.1 MB |
+| `vista_j_planning_tool.mp4` | Planning tool demonstration | 109 MB |
+| `vista_j_conflict_prediction.mp4` | Conflict prediction & risk overlay | 108 MB |
+| `vista_j_digital_twin.mp4` | Adaptive digital twin simulation | 121 MB |
+| `vista_j_research_complete.mp4` | Complete research pipeline walkthrough | 116 MB |
+| `vista_j_research_final.mp4` | Final research results summary | 116 MB |
+| `vista_j_corrected_final.mp4` | Corrected final pipeline output | 117 MB |
+| `vista_j_final_analysis.mp4` | Final analysis & results | 124 MB |
 
-**Watch the demo:** Download `demo_1.mp4` from [GitHub Releases](https://github.com/mishrasanskar7/VISTA-J/releases) → run:
+> **Download:** [Release `demo-v1`](https://github.com/mishrasanskar7/VISTA-J/releases/tag/demo-v1) → `vista_j_demo_videos.zip` (1.0 GB)
+
+**Run locally on the main demo video:**
 ```bash
-python scripts/infer_video.py --input demo_1.mp4 --output out.mp4
+python scripts/infer_video.py \
+  --input assets/vista_j_final_planning_report.mp4 \
+  --output outputs/vista_j_final_planning_report_annotated.mp4 \
+  --weights weights/VISTA_J_FINAL.pt
 ```
 
 ---
 
-## 📦 Weights (Download from Releases)
+## 📦 Weights (Download from Release `weights-v1`)
 
-| File | Stage | Source | Size |
-| :--- | :--- | :--- | :---: |
-| `stage1_visdrone_best.pt` | Stage 1: VisDrone pretraining | YOLOv8m, 100 epochs, SGD, lr=0.01 | ~52 MB |
-| `stage2_jatayu_best_FINAL.pt` | Stage 2: JATAYU domain adaptation | YOLOv8m, 30 epochs, SGD, lr=0.01 | ~52 MB |
-| `stage3_ijd_best.pt` | Stage 3: IJD fine-tuning | YOLOv8m, 100 epochs, AdamW, lr=5e-4, freeze=6, batch=4 | ~52 MB |
-| `VISTA_J_FINAL.pt` | Production (copy of stage3 best) | — | ~52 MB |
+| Uploaded Zip | Extracts To | Purpose | Used In Commands As | Size |
+| :--- | :--- | :--- | :--- | :---: |
+| `stage2_jatayu_best_FINAL.zip` | `stage2_jatayu_best_FINAL.pt` | Stage 2 JATAYU checkpoint (init for Stage 3) | `weights/stage2_jatayu_best_FINAL.pt` | 45.8 MB |
+| `stage3_ijd_best.zip` | `best.pt` | Stage 3 (IJD) best checkpoint — **Main weight** (mAP@50=0.475) | `weights/best.pt` | 45.8 MB |
+| `stage3_ijd_last.zip` | `last.pt` | Stage 3 (IJD) last epoch checkpoint | `weights/last.pt` | 45.8 MB |
+| `vista_j_final.zip` | `VISTA_J_FINAL.pt` | **Production model** (alias of `best.pt`) | `weights/VISTA_J_FINAL.pt` | 45.8 MB |
+
+> **Note:** `Stage1_VisDrone.zip` (186 bytes) is a placeholder — Stage 1 VisDrone weights are not included in this release.
 
 ```bash
-# Download all
+# Download & extract all weights automatically
 bash scripts/download_weights.sh
 ```
 
