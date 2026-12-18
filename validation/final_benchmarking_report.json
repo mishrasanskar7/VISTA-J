@@ -1,0 +1,18 @@
+{
+    "Research_Component": "Solution 5 - Final Integrated Framework",
+    "Hardware_Platform": "NVIDIA GeForce RTX 3050",
+    "Inference_Latency_ms": 24.24,
+    "Throughput_FPS": 41.3,
+    "mAP_Overall_50": 0.5639,
+    "mAP_Overall_50_95": 0.3741,
+    "Classwise_Results": {
+        "auto_rickshaw": 0.7548,
+        "bicycle": 0.495,
+        "bus": 0.6057,
+        "car": 0.8216,
+        "cycle_rickshaw": 0.0,
+        "e_rickshaw": 0.6257,
+        "motorcycle": 0.366,
+        "pedestrian": 0.8427
+    }
+}

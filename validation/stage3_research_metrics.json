@@ -1,0 +1,7 @@
+{
+    "Research_Stage": "Stage 3 - IJD Final Fine-tuning",
+    "mAP50_Achieved": 0.5639263076187522,
+    "mAP50_95_Achieved": 0.3741161708662083,
+    "Precision": 0.8599367688037225,
+    "Recall": 0.49746857442744913
+}

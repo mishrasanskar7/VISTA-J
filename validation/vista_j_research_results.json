@@ -1,0 +1,10 @@
+{
+    "Model_Name": "VISTA-J Final (Solution 3E Integrated)",
+    "Hardware": "NVIDIA GeForce RTX 3050",
+    "Inference_Latency_ms": 24.87,
+    "Throughput_FPS": 40.2,
+    "mAP_50_Overall": 0.564,
+    "mAP_50_95_Overall": 0.374,
+    "Precision": 0.86,
+    "Recall": 0.497
+}
