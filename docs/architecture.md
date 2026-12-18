@@ -2,7 +2,7 @@
 
 **Version**: 1.0  
 **Project**: VISTA-J: Vision-based Intelligent Safety and Traffic Analysis at Indian Junctions  
-**Paper**: IEEE ITSC 2026 Submission
+**Paper**: Manuscript in preparation
 
 ---
 
@@ -107,7 +107,6 @@ flowchart LR
     "conf": float,                  # alias
     "cls": int,                     # alias
     "cls_name": str,
-    "track_id": int,
     "confirmed": True
 }
 ```
@@ -263,7 +262,7 @@ Drone MP4
 * Latency: 22.1 ms/frame (45.2 FPS)
 * VRAM: 2.4 GB / 8 GB (RTX 3050)
 * RAM: 1.2 GB
-* Model Size: 52 MB (YOLOv8m)
+* Model Size: ~45.8 MB (YOLOv8m checkpoint)
 
 ---
 
@@ -299,7 +298,6 @@ class FrameResult:
     "conf": float,                  # alias
     "cls": int,                     # alias
     "cls_name": str,
-    "track_id": int,
     "confirmed": bool
 }
 ```
@@ -329,7 +327,7 @@ VISTA-J/
 │   └── utils/                  # Geometry, IO, Viz
 ├── tests/                      # 3 test files
 ├── validation/                 # Metrics, reports, events
-├── weights/                    # Empty (weights in Releases)
+├── weights/                    # README.md only (weights in Releases)
 ├── .github/workflows/ci.yml    # CI pipeline
 ├── Makefile                    # Common commands
 ├── requirements.txt
