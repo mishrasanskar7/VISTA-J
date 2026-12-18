@@ -366,11 +366,30 @@ jobs:
 test:             pytest tests/ -v
 lint:             ruff check src/ scripts/
 format:           black src/ scripts/
-infer:            python scripts/infer_video.py --input assets/demo.mp4 --output outputs/out.mp4
+infer:            python scripts/infer_video.py --input assets/vista_j_final_planning_report.mp4 --output outputs/vista_j_final_planning_report_annotated.mp4 --weights weights/VISTA_J_FINAL.pt
 train-stage3:     python scripts/train_stage3.py --data configs/data_ijd.yaml --hyp configs/hyperparams_stage3_ijd.yaml --weights weights/stage2_jatayu_best_FINAL.pt
 download-weights: bash scripts/download_weights.sh
 clean:            rm -rf __pycache__ .pytest_cache .mypy_cache outputs/*.mp4
 ```
+
+---
+
+## 10. Demo Videos (Available in Release `demo-v1`)
+
+| Video File | Description | Size |
+| :--- | :--- | :---: |
+| `vista_j_final_planning_report.mp4` | Final planning report walkthrough | 93.7 MB |
+| `vista_j_interaction_graph.mp4` | Spatial interaction graph visualization | 105 MB |
+| `vista_j_dashboard_complete.mp4` | Command center dashboard demo | 22.1 MB |
+| `vista_j_planning_tool.mp4` | Planning tool demonstration | 109 MB |
+| `vista_j_conflict_prediction.mp4` | Conflict prediction & risk overlay | 108 MB |
+| `vista_j_digital_twin.mp4` | Adaptive digital twin simulation | 121 MB |
+| `vista_j_research_complete.mp4` | Complete research pipeline walkthrough | 116 MB |
+| `vista_j_research_final.mp4` | Final research results summary | 116 MB |
+| `vista_j_corrected_final.mp4` | Corrected final pipeline output | 117 MB |
+| `vista_j_final_analysis.mp4` | Final analysis & results | 124 MB |
+
+> **Download:** [Release `demo-v1`](https://github.com/mishrasanskar7/VISTA-J/releases/tag/demo-v1) → `vista_j_demo_videos.zip` (1.0 GB)
 
 ---
 
