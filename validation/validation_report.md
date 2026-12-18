@@ -161,7 +161,7 @@ This report presents the comprehensive validation results for the VISTA-J system
 
 | Video | Max Vehicles/Frame | Max Conflict Edges | Avg vTTC (conflicts) |
 |-------|-------------------|-------------------|---------------------|
-| demo_1.mp4 | 12 | 8 | 0.94 s |
+| vista_j_final_planning_report.mp4 | 12 | 8 | 0.94 s |
 | demo_2.mp4 | 18 | 15 | 0.78 s |
 | demo_3.mp4 | 23 | 23 | 0.61 s |
 
@@ -336,7 +336,7 @@ The system is **reproducible**, **deployable on consumer hardware**, and **ready
 | Artifact | Path | Purpose |
 |----------|------|---------|
 | Conference Paper | `docs/conference_submission.md` | IEEE ITSC 2026 submission |
-| Supplementary Video | `outputs/demo_1_annotated.mp4` | 2-min pipeline demo |
+| Supplementary Video | `outputs/vista_j_final_planning_report_annotated.mp4` | 2-min pipeline demo |
 | Ablation Figure | `docs/ablation_stage3.png` | Paper Figure 5 |
 | Per-class AP Table | `docs/per_class_ap_table.tex` | Paper Table IV |
 | Validation Metrics | `validation/stage3_metrics.json` | Supplementary material |

@@ -5,7 +5,7 @@ For 4K / large-frame drone video where objects are small.
 
 Usage:
     python scripts/infer_sahi.py \
-        --input assets/demo_1.mp4 \
+        --input assets/vista_j_final_planning_report.mp4 \
         --output outputs/demo_1_sahi.mp4 \
         --weights weights/VISTA_J_FINAL.pt \
         --config configs/sahi_inference.yaml \

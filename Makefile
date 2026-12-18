@@ -31,8 +31,8 @@ STAGE3_WEIGHTS := $(WEIGHTS)/best.pt
 FINAL_WEIGHTS := $(WEIGHTS)/VISTA_J_FINAL.pt
 
 # Default inference args
-INPUT_VIDEO ?= $(ASSETS)/demo_1.mp4
-OUTPUT_VIDEO ?= $(OUTPUTS)/demo_1_annotated.mp4
+INPUT_VIDEO ?= $(ASSETS)/vista_j_final_planning_report.mp4
+OUTPUT_VIDEO ?= $(OUTPUTS)/vista_j_final_planning_report_annotated.mp4
 HOMOGRAPHY ?= configs/homography_demo.npy
 
 # ============================================================

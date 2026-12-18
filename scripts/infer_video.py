@@ -5,8 +5,8 @@ Detection → Tracking → Homography → VOI → vTTC/SSM → Causal BN → Ris
 
 Usage:
     python scripts/infer_video.py \
-        --input assets/demo_1.mp4 \
-        --output outputs/demo_1_annotated.mp4 \
+        --input assets/vista_j_final_planning_report.mp4 \
+        --output outputs/vista_j_final_planning_report_annotated.mp4 \
         --weights weights/VISTA_J_FINAL.pt \
         --config configs/hyperparams_stage3_ijd.yaml \
         --homography configs/homography.npy
