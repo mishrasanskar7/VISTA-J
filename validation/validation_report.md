@@ -2,7 +2,6 @@
 
 **Project:** VISTA-J: Vision-based Intelligent Safety and Traffic Analysis at Indian Junctions  
 **Institution:** MANIT Bhopal (Internship RPW/2026/013)  
-**Date:** December 2026  
 **Status:** Verified Against Official JSON Logs
 
 ---
@@ -129,4 +128,3 @@ VISTA-J achieves **0.5639 mAP@50**, **0.3741 mAP@50–95**, **0.8599 Precision**
 
 **Prepared by:** VISTA-J Team (Pramod Kumar Sahu, Sanskar Mishra, Amit Kumar Yadav, Mradul Rathore)  
 **Supervisor:** Prof. Medipelly Rampavan, MANIT Bhopal  
-**Date:** December 2026
