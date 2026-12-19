@@ -59,7 +59,7 @@ flowchart LR
 
 ### Install
 ```bash
-git clone [https://github.com/mishrasanskar7/VISTA-J.git](https://github.com/mishrasanskar7/VISTA-J.git)
+git clone https://github.com/mishrasanskar7/VISTA-J.git
 cd VISTA-J
 pip install -r requirements.txt
 # For experimental STGT:
