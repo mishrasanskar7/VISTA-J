@@ -243,3 +243,28 @@ Together, the reviewed papers support this project across seven key areas:
 5. Road infrastructure and obstacle detection
 6. Risky driving behavior and traffic conflict analysis
 7. Foundation for accident prediction using drone imagery
+
+---
+
+## References
+
+1. **Butilă, E. V., & Boboc, R. G. (2022).** *Urban Traffic Monitoring and Analysis Using Unmanned Aerial Vehicles (UAVs): A Systematic Literature Review.* Remote Sensing, 14(3), 620.  
+   - **Official Link (DOI):** [https://doi.org/10.3390/rs14030620](https://doi.org/10.3390/rs14030620)  
+   - **MDPI:** [https://www.mdpi.com/2072-4292/14/3/620](https://www.mdpi.com/2072-4292/14/3/620)
+
+2. **Pu, Q., Zhu, Y., Wang, J., Yang, H., Xie, K., & Cui, S. (2025).** *Drone Data Analytics for Measuring Traffic Metrics at Intersections in High-Density Areas.* Transportation Research Record, 2679(5).  
+   - **Official Link (DOI):** [https://doi.org/10.1177/03611981241311566](https://doi.org/10.1177/03611981241311566)  
+   - **arXiv Preprint:** [https://arxiv.org/abs/2411.02349](https://arxiv.org/abs/2411.02349)
+
+3. **Zhu, Y., Wang, Y., An, Y., Yang, H., & Pan, Y. (2024).** *Real-Time Vehicle Detection and Urban Traffic Behavior Analysis Based on UAV Traffic Videos on Mobile Devices.* arXiv preprint arXiv:2402.16246 [cs.CV].  
+   - **arXiv:** [https://arxiv.org/abs/2402.16246](https://arxiv.org/abs/2402.16246)  
+   - **DOI:** [https://doi.org/10.48550/arXiv.2402.16246](https://doi.org/10.48550/arXiv.2402.16246)
+
+4. **Khanpour, A., Wang, T., Vahidi-Shams, A., Ectors, W., Nakhaie, F., Taheri, A., & Claudel, C. (2025).** *UAV-Based Intelligent Traffic Surveillance System: Real-Time Vehicle Detection, Classification, Tracking, and Behavioral Analysis.* arXiv preprint arXiv:2509.04624 [cs.CV].  
+   - **arXiv:** [https://arxiv.org/abs/2509.04624](https://arxiv.org/abs/2509.04624)  
+   - **DOI:** [https://doi.org/10.48550/arXiv.2509.04624](https://doi.org/10.48550/arXiv.2509.04624)
+
+5. **Jiang, X., Cui, Q., Wang, C., Wang, F., Zhao, Y., Hou, Y., Zhuang, R., Mei, Y., & Shi, G. (2023).** *A Model for Infrastructure Detection along Highways Based on Remote Sensing Images from UAVs.* Sensors, 23(8), 3847.  
+   - **Official Link (DOI):** [https://doi.org/10.3390/s23083847](https://doi.org/10.3390/s23083847)  
+   - **MDPI:** [https://www.mdpi.com/1424-8220/23/8/3847](https://www.mdpi.com/1424-8220/23/8/3847)
+
