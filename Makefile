@@ -241,7 +241,7 @@ clean-all: clean
 	@echo "Cleaning outputs and runs..."
 	rm -rf $(OUTPUTS)/*.mp4
 	rm -rf runs/
-	rm -rf $(VALIDATION)/*.json $(VALIDATION)/*.csv $(VALIDATION)/*.png
+	rm -rf $(VALIDATION)/*.json $(VALIDATION)/*.png
 	rm -rf $(DOCS)/*.png $(DOCS)/*.tex
 	@echo "Deep clean complete."
 
@@ -261,49 +261,33 @@ ci-full: lint test-cov
 
 check-imports:
 	@echo "Checking critical imports..."
-	$(PYTHON) -c "
-from src.pipeline.core import VistaJFrameProcessor, PipelineConfig
-from src.detection.model import VISTAJDetector, SAHIInferencer
-from src.tracking.bytetrack_wrapper import ByteTrackWrapper
-from risk_model.voi import VOICalculator
-from risk_model.vttc import compute_ttc, compute_vttc
-from risk_model.causal_bn import CausalBN, get_causal_bn
-from risk_model.ssm import SSMFeatureExtractor
-from risk_model.digital_twin import get_digital_twin
-from utils.geometry import px_to_meters
-from utils.viz import draw_risk_overlay
-from utils.io import create_video_writer
-print('✅ All critical imports successful')
-"
+	@$(PYTHON) -c "\
+from src.pipeline.core import VistaJFrameProcessor, PipelineConfig; \
+from src.detection.model import VISTAJDetector, SAHIInferencer; \
+from src.tracking.bytetrack_wrapper import ByteTrackWrapper; \
+from src.risk_model.voi import VOICalculator; \
+from src.risk_model.vttc import compute_ttc, compute_vttc; \
+from src.risk_model.causal_bn import CausalBN, get_causal_bn; \
+from src.risk_model.ssm import SSMFeatureExtractor; \
+from src.risk_model.digital_twin import get_digital_twin; \
+from src.utils.geometry import px_to_meters; \
+from src.utils.viz import draw_risk_overlay; \
+from src.utils.io import create_video_writer; \
+print('All critical imports successful')"
 
 smoke-test:
 	@echo "Running smoke test..."
-	$(PYTHON) -c "
-import torch
-import numpy as np
-from src.pipeline.core import VistaJFrameProcessor, PipelineConfig
-
-cfg = PipelineConfig(
-    det_conf_thresh=0.25, det_iou_thresh=0.45, det_imgsz=640,
-    track_thresh=0.25, track_buffer=30, match_thresh=0.8,
-    conflict_radius_m=15.0, fps=30,
-    use_causal_bn=True, use_digital_twin=True
-)
-
-processor = VistaJFrameProcessor(PipelineConfig(
-    det_conf_thresh=0.25, det_iou_thresh=0.45, det_imgsz=640,
-    track_thresh=0.25, track_buffer=30, match_thresh=0.8,
-    conflict_radius_m=15.0, fps=30, use_causal_bn=True, use_digital_twin=True
-))
-
-frame = np.zeros((480, 640, 3), dtype=np.uint8)
-result = processor.process_frame(frame)
-
-assert result.frame_idx == 1
-assert isinstance(result.tracks, list)
-assert isinstance(result.voi_per_lane, dict)
-print('✅ Pipeline smoke test passed')
-"
+	@$(PYTHON) -c "\
+import numpy as np; \
+from src.pipeline.core import VistaJFrameProcessor, PipelineConfig; \
+cfg = PipelineConfig(det_conf_thresh=0.25, det_iou_thresh=0.45, det_imgsz=640, track_thresh=0.25, track_buffer=30, match_thresh=0.8, conflict_radius_m=15.0, fps=30, use_causal_bn=True, use_digital_twin=True); \
+processor = VistaJFrameProcessor(cfg); \
+frame = np.zeros((480, 640, 3), dtype=np.uint8); \
+result = processor.process_frame(frame); \
+assert result.frame_idx == 1; \
+assert isinstance(result.tracks, list); \
+assert isinstance(result.voi_per_lane, dict); \
+print('Pipeline smoke test passed')"
 
 # ============================================================
 # Environment Info
