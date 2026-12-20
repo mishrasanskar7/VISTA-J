@@ -27,9 +27,18 @@ BOX_THICKNESS = 2
 RISK_PANEL_ALPHA = 0.55
 
 CLASS_PALETTE = (
-    (0, 255, 0), (255, 0, 0), (0, 0, 255), (0, 255, 255),
-    (255, 0, 255), (255, 255, 0), (128, 0, 128), (0, 128, 255),
-    (255, 128, 0), (0, 255, 128), (128, 128, 0), (0, 128, 128),
+    (0, 255, 0),
+    (255, 0, 0),
+    (0, 0, 255),
+    (0, 255, 255),
+    (255, 0, 255),
+    (255, 255, 0),
+    (128, 0, 128),
+    (0, 128, 255),
+    (255, 128, 0),
+    (0, 255, 128),
+    (128, 128, 0),
+    (0, 128, 128),
 )
 
 # IJD class names matching configs/data_ijd.yaml
@@ -70,9 +79,9 @@ def _risk_color(probability: float) -> Tuple[int, int, int]:
     p = float(np.clip(probability, 0.0, 1.0))
     if p <= 0.5:
         t = p / 0.5
-        return (0, 255, int(255 * t))        # green → yellow
+        return (0, 255, int(255 * t))  # green → yellow
     t = (p - 0.5) / 0.5
-    return (0, int(255 * (1.0 - t)), 255)    # yellow → red
+    return (0, int(255 * (1.0 - t)), 255)  # yellow → red
 
 
 def _put_label(
@@ -195,7 +204,7 @@ def draw_risk_overlay(
     # 1. Conflict-pair links (drawn first, under boxes)
     # ------------------------------------------------------------------
     if cfg["show_conflict_links"]:
-        for (a, b) in conflict_pairs:
+        for a, b in conflict_pairs:
             if a not in track_center or b not in track_center:
                 continue
             c1 = track_center[a]
@@ -252,8 +261,9 @@ def draw_risk_overlay(
     if cfg["show_header"]:
         overlay = img.copy()
         cv2.rectangle(overlay, (0, 0), (w, 60), (0, 0, 0), -1)
-        cv2.addWeighted(overlay, RISK_PANEL_ALPHA, img,
-                        1.0 - RISK_PANEL_ALPHA, 0.0, img)
+        cv2.addWeighted(
+            overlay, RISK_PANEL_ALPHA, img, 1.0 - RISK_PANEL_ALPHA, 0.0, img
+        )
 
         lines = []
         if frame_idx is not None:
@@ -271,8 +281,9 @@ def draw_risk_overlay(
             lines.append(f"Max Twin Risk: {max_t:.2f}")
 
         for i, line in enumerate(lines):
-            cv2.putText(img, line, (12, 18 + i * 18), FONT, 0.5,
-                        (255, 255, 255), 1, cv2.LINE_AA)
+            cv2.putText(
+                img, line, (12, 18 + i * 18), FONT, 0.5, (255, 255, 255), 1, cv2.LINE_AA
+            )
 
     return img
 

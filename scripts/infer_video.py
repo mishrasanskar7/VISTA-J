@@ -34,11 +34,19 @@ def parse_args():
     ap.add_argument("--input", required=True, help="Input video path")
     ap.add_argument("--output", required=True, help="Output annotated video path")
     ap.add_argument("--weights", required=True, help="YOLOv8 weights (.pt)")
-    ap.add_argument("--config", default="configs/hyperparams_stage3_ijd.yaml", help="Pipeline config YAML")
+    ap.add_argument(
+        "--config",
+        default="configs/hyperparams_stage3_ijd.yaml",
+        help="Pipeline config YAML",
+    )
     ap.add_argument("--device", default="cuda:0", help="cuda:0 or cpu")
-    ap.add_argument("--conf", type=float, default=0.25, help="Detection confidence threshold")
+    ap.add_argument(
+        "--conf", type=float, default=0.25, help="Detection confidence threshold"
+    )
     ap.add_argument("--iou", type=float, default=0.5, help="NMS IoU threshold")
-    ap.add_argument("--homography", help="Optional: path to homography matrix .npy (4 corners)")
+    ap.add_argument(
+        "--homography", help="Optional: path to homography matrix .npy (4 corners)"
+    )
     return ap.parse_args()
 
 
@@ -46,7 +54,7 @@ def load_pipeline_config(config_path, args):
     """Load pipeline config from YAML and merge with CLI args."""
     with open(config_path, "r") as f:
         cfg = yaml.safe_load(f)
-    
+
     # Override with CLI args
     cfg = {
         "det_conf_thresh": args.conf,
@@ -84,7 +92,7 @@ def main():
 
     # Create processor (self-contained: creates detector, tracker, VOI, CBN, etc. internally)
     processor = VistaJFrameProcessor(pipeline_cfg)
-    
+
     # Override detector with specified weights
     processor.detector = VISTAJDetector(
         weights=args.weights,
@@ -102,7 +110,9 @@ def main():
     info = video_info(cap)
     writer = create_video_writer(args.output, cap)
 
-    print(f"[INFO] Processing: {args.input} ({info['width']}x{info['height']} @ {info['fps']:.1f} FPS)")
+    print(
+        f"[INFO] Processing: {args.input} ({info['width']}x{info['height']} @ {info['fps']:.1f} FPS)"
+    )
 
     frame_idx = 0
     while True:
@@ -122,8 +132,8 @@ def main():
             result.pair_ssm,
             result.conflict_probs,
             result.twin_forecasts,
-            result.H if hasattr(result, 'H') else None,
-            info['fps'],
+            result.H if hasattr(result, "H") else None,
+            info["fps"],
             frame_idx=result.frame_idx,
         )
 

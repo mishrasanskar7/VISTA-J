@@ -3,10 +3,12 @@
 VISTA-J Stage 3 Training: IJD Fine-tuning
 Usage: python scripts/train_stage3.py --data configs/data_ijd.yaml --hyp configs/hyperparams_stage3_ijd.yaml --weights weights/stage2_jatayu_best_FINAL.pt --epochs 100 --batch 4 --device 0
 """
+
 import argparse
 import yaml
 from pathlib import Path
 import sys
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from detection.train import train_yolo
@@ -14,15 +16,28 @@ from detection.train import train_yolo
 
 def parse_args():
     ap = argparse.ArgumentParser(description="VISTA-J Stage 3: IJD Fine-tuning")
-    ap.add_argument("--data", required=True, help="Dataset config YAML (configs/data_ijd.yaml)")
-    ap.add_argument("--hyp", required=True, help="Hyperparameters YAML (configs/hyperparams_stage3_ijd.yaml)")
-    ap.add_argument("--weights", required=True, help="Stage 2 weights (stage2_jatayu_best_FINAL.pt)")
+    ap.add_argument(
+        "--data", required=True, help="Dataset config YAML (configs/data_ijd.yaml)"
+    )
+    ap.add_argument(
+        "--hyp",
+        required=True,
+        help="Hyperparameters YAML (configs/hyperparams_stage3_ijd.yaml)",
+    )
+    ap.add_argument(
+        "--weights", required=True, help="Stage 2 weights (stage2_jatayu_best_FINAL.pt)"
+    )
     ap.add_argument("--epochs", type=int, default=100, help="Epochs (default: 100)")
     ap.add_argument("--batch", type=int, default=4, help="Batch size (default: 4)")
     ap.add_argument("--device", default="0", help="CUDA device (default: 0)")
     ap.add_argument("--project", default="runs/train", help="Save directory")
     ap.add_argument("--name", default="stage3_ijd", help="Run name")
-    ap.add_argument("--workers", type=int, default=0, help="DataLoader workers (default: 0 for Windows)")
+    ap.add_argument(
+        "--workers",
+        type=int,
+        default=0,
+        help="DataLoader workers (default: 0 for Windows)",
+    )
     return ap.parse_args()
 
 

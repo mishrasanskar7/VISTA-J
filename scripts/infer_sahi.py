@@ -34,7 +34,9 @@ def parse_args():
     ap.add_argument("--input", required=True, help="Input video path")
     ap.add_argument("--output", required=True, help="Output annotated video path")
     ap.add_argument("--weights", required=True, help="YOLOv8 weights (.pt)")
-    ap.add_argument("--config", default="configs/sahi_inference.yaml", help="SAHI config YAML")
+    ap.add_argument(
+        "--config", default="configs/sahi_inference.yaml", help="SAHI config YAML"
+    )
     ap.add_argument("--homography", help="Optional: path to homography matrix .npy")
     ap.add_argument("--device", default="cuda:0", help="cuda:0 or cpu")
     return ap.parse_args()
@@ -54,8 +56,10 @@ def main():
 
     # Load SAHI config
     sahi_cfg = load_sahi_config(args.config)
-    print(f"[INFO] SAHI config: slice={sahi_cfg.get('slice_height')}x{sahi_cfg.get('slice_width')}, "
-          f"overlap={sahi_cfg.get('overlap_height_ratio')}")
+    print(
+        f"[INFO] SAHI config: slice={sahi_cfg.get('slice_height')}x{sahi_cfg.get('slice_width')}, "
+        f"overlap={sahi_cfg.get('overlap_height_ratio')}"
+    )
 
     # Load homography if provided
     H = None
@@ -80,7 +84,7 @@ def main():
 
     # Create processor with SAHI detector
     processor = VistaJFrameProcessor(pipeline_cfg)
-    
+
     # Replace the internal detector with SAHI-wrapped detector
     processor.detector = SAHIInferencer(
         weights=args.weights,
@@ -102,7 +106,9 @@ def main():
     info = video_info(cap)
     writer = create_video_writer(args.output, cap)
 
-    print(f"[INFO] Processing (SAHI): {args.input} ({info['width']}x{info['height']} @ {info['fps']:.1f} FPS)")
+    print(
+        f"[INFO] Processing (SAHI): {args.input} ({info['width']}x{info['height']} @ {info['fps']:.1f} FPS)"
+    )
 
     frame_idx = 0
     while True:
@@ -122,8 +128,8 @@ def main():
             result.pair_ssm,
             result.conflict_probs,
             result.twin_forecasts,
-            result.H if hasattr(result, 'H') else None,
-            info['fps'],
+            result.H if hasattr(result, "H") else None,
+            info["fps"],
             frame_idx=result.frame_idx,
         )
 

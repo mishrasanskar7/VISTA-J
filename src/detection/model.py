@@ -2,6 +2,7 @@
 VISTA-J YOLOv8 Detector Wrapper
 Ultralytics YOLOv8m + optional SAHI slicing
 """
+
 from typing import List, Dict, Any, Optional
 import torch
 import numpy as np
@@ -12,6 +13,7 @@ class VISTAJDetector:
     """
     Standard YOLOv8 detector (used in infer_video.py)
     """
+
     def __init__(
         self,
         weights: str,
@@ -51,18 +53,20 @@ class VISTAJDetector:
 
         detections = []
         if results.boxes is not None:
-            xyxy = results.boxes.xyxy.cpu().numpy()      # (N, 4)
-            conf = results.boxes.conf.cpu().numpy()      # (N,)
-            cls  = results.boxes.cls.cpu().numpy().astype(int)  # (N,)
+            xyxy = results.boxes.xyxy.cpu().numpy()  # (N, 4)
+            conf = results.boxes.conf.cpu().numpy()  # (N,)
+            cls = results.boxes.cls.cpu().numpy().astype(int)  # (N,)
             names = self.model.names
 
             for i in range(len(xyxy)):
-                detections.append({
-                    "xyxy": xyxy[i].astype(float),
-                    "conf": float(conf[i]),
-                    "cls": int(cls[i]),
-                    "cls_name": names[int(cls[i])],
-                })
+                detections.append(
+                    {
+                        "xyxy": xyxy[i].astype(float),
+                        "conf": float(conf[i]),
+                        "cls": int(cls[i]),
+                        "cls_name": names[int(cls[i])],
+                    }
+                )
         return detections
 
     def detect(self, frame: np.ndarray) -> List[Dict[str, Any]]:
@@ -78,6 +82,7 @@ class SAHIInferencer:
     SAHI sliced inference for large frames (4K drone video).
     Wraps YOLOv8 + SAHI AutoDetectionModel.
     """
+
     def __init__(
         self,
         weights: str,
@@ -103,6 +108,7 @@ class SAHIInferencer:
         try:
             from sahi import AutoDetectionModel
             from sahi.predict import get_sliced_prediction
+
             self._AutoDetectionModel = AutoDetectionModel
             self._get_sliced_prediction = get_sliced_prediction
         except ImportError:
@@ -117,7 +123,9 @@ class SAHIInferencer:
             category_mapping=None,
             load_at_init=True,
         )
-        print(f"[SAHI] Loaded {weights} on {self.device} (slice={slice_height}x{slice_width})")
+        print(
+            f"[SAHI] Loaded {weights} on {self.device} (slice={slice_height}x{slice_width})"
+        )
 
     def predict(self, frame: np.ndarray) -> List[Dict[str, Any]]:
         """
@@ -147,12 +155,14 @@ class SAHIInferencer:
             cls_id = obj_pred.category.id
             cls_name = obj_pred.category.name
 
-            detections.append({
-                "xyxy": np.array(bbox, dtype=float),
-                "conf": float(conf),
-                "cls": int(cls_id),
-                "cls_name": cls_name,
-            })
+            detections.append(
+                {
+                    "xyxy": np.array(bbox, dtype=float),
+                    "conf": float(conf),
+                    "cls": int(cls_id),
+                    "cls_name": cls_name,
+                }
+            )
         return detections
 
     def detect(self, frame: np.ndarray) -> List[Dict[str, Any]]:
