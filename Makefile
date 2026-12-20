@@ -130,7 +130,7 @@ train-stage3:
 train-stgt:
 	@echo "Starting STGT Training (Experimental)"
 	$(PYTHON) $(SCRIPTS)/train_stgt.py \
-		--data $(VALIDATION)/VISTA_J_FINAL_THESIS_SUMMARY.csv \
+		--data $(DOCS)/VISTA_J_FINAL_THESIS_SUMMARY.csv \
 		--epochs 50 \
 		--batch 16 \
 		--lr 1e-3 \
