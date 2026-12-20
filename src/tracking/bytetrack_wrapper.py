@@ -89,7 +89,7 @@ class ByteTrackWrapper:
                 match_thresh = self.match_thresh
                 fuse_score = True
 
-            self._tracker = BYTETracker(Args(), frame_rate=self.frame_rate)
+            self._tracker = BYTETracker(Args())
             print(
                 f"[TRACKER] ByteTrack initialized: thresh={self.track_thresh}, "
                 f"buffer={self.track_buffer}, match_thresh={self.match_thresh}"
