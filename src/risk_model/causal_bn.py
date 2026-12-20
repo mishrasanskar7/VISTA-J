@@ -149,15 +149,29 @@ class CausalBN:
     def infer_all(self, evidence: CausalEvidence) -> Dict[str, float]:
         """Return full posterior distribution for all nodes."""
         discrete = evidence.to_discrete()
-        result = self.infer.query(
-            variables=[VOI_NODE, DENSITY_NODE, PROXIMITY_NODE, CONFLICT_NODE],
-            evidence=discrete,
-            show_progress=False,
-        )
-        return {
-            str(var): float(prob)
-            for var, prob in zip(result.variables, result.values.flatten())
-        }
+        posteriors = {k: float(v) for k, v in discrete.items()}
+
+        all_nodes = [VOI_NODE, DENSITY_NODE, PROXIMITY_NODE, CONFLICT_NODE]
+        query_vars = [node for node in all_nodes if node not in discrete]
+
+        if query_vars:
+            result = self.infer.query(
+                variables=query_vars,
+                evidence=discrete,
+                show_progress=False,
+            )
+            if len(query_vars) == 1:
+                posteriors[query_vars[0]] = float(result.values[1])
+            else:
+                for node in query_vars:
+                    node_res = self.infer.query(
+                        variables=[node],
+                        evidence=discrete,
+                        show_progress=False,
+                    )
+                    posteriors[node] = float(node_res.values[1])
+
+        return posteriors
 
     def counterfactual(
         self, evidence: CausalEvidence, intervention: Dict[str, int]

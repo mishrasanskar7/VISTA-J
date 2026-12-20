@@ -194,7 +194,7 @@ def polygon_meters_to_px(poly_m: Polygon, H: HomographyMatrix) -> Polygon:
     H_inv = np.linalg.inv(H)
 
     def transform_coords(coords):
-        return [meters_to_px((x, y), H_inv) for x, y in coords]
+        return [px_to_meters((x, y), H_inv) for x, y in coords]
 
     ext = transform_coords(list(poly_m.exterior.coords))
     interiors = [
