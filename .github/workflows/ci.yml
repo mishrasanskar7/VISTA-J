@@ -69,14 +69,14 @@ jobs:
           from src.pipeline.core import VistaJFrameProcessor, PipelineConfig
           from src.detection.model import VISTAJDetector, SAHIInferencer
           from src.tracking.bytetrack_wrapper import ByteTrackWrapper
-          from risk_model.voi import VOICalculator
-          from risk_model.vttc import compute_ttc, compute_vttc
-          from risk_model.causal_bn import CausalBN, get_causal_bn
-          from risk_model.ssm import SSMFeatureExtractor
-          from risk_model.digital_twin import get_digital_twin
-          from utils.geometry import px_to_meters
-          from utils.viz import draw_risk_overlay
-          from utils.io import create_video_writer
+          from src.risk_model.voi import VOICalculator
+          from src.risk_model.vttc import compute_ttc, compute_vttc
+          from src.risk_model.causal_bn import CausalBN, get_causal_bn
+          from src.risk_model.ssm import SSMFeatureExtractor
+          from src.risk_model.digital_twin import get_digital_twin
+          from src.utils.geometry import px_to_meters
+          from src.utils.viz import draw_risk_overlay
+          from src.utils.io import create_video_writer
           print('✅ All critical imports successful')
           "
 
