@@ -50,7 +50,7 @@ jobs:
       # 4. Run unit tests
       - name: Run unit tests
         run: |
-          python -m pytest tests/ -v --tb=short --cov=src --cov-report=xml --cov-fail- under=60
+          python -m pytest tests/ -v --tb=short --cov=src --cov-report=xml --cov-fail-under=60
 
 
       # 5. Upload coverage
