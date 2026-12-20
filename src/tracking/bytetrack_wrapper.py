@@ -13,6 +13,27 @@ import numpy as np
 from ultralytics import YOLO
 
 
+class _SimpleBoxes:
+    """Lightweight detection container matching Ultralytics BYTETracker.update() input."""
+
+    def __init__(self, xyxy: np.ndarray, conf: np.ndarray, cls: np.ndarray):
+        self.xyxy = xyxy
+        self.conf = conf
+        self.cls = cls
+
+        cx = (xyxy[:, 0] + xyxy[:, 2]) / 2.0
+        cy = (xyxy[:, 1] + xyxy[:, 3]) / 2.0
+        w = xyxy[:, 2] - xyxy[:, 0]
+        h = xyxy[:, 3] - xyxy[:, 1]
+        self.xywh = np.stack([cx, cy, w, h], axis=1)
+
+    def __len__(self) -> int:
+        return len(self.conf)
+
+    def __getitem__(self, idx):
+        return _SimpleBoxes(self.xyxy[idx], self.conf[idx], self.cls[idx])
+
+
 class ByteTrackWrapper:
     """
     ByteTrack tracker using Ultralytics' built-in BYTETracker.
@@ -61,13 +82,14 @@ class ByteTrackWrapper:
             from ultralytics.trackers import BYTETracker
 
             class Args:
-                track_thresh = self.track_thresh
+                track_high_thresh = self.track_thresh
+                track_low_thresh = 0.1
+                new_track_thresh = self.track_thresh
                 track_buffer = self.track_buffer
                 match_thresh = self.match_thresh
-                mot20 = False
-                # frame_rate used internally by BYTETracker for buffer
+                fuse_score = True
 
-            self._tracker = BYTETracker(Args())
+            self._tracker = BYTETracker(Args(), frame_rate=self.frame_rate)
             print(
                 f"[TRACKER] ByteTrack initialized: thresh={self.track_thresh}, "
                 f"buffer={self.track_buffer}, match_thresh={self.match_thresh}"
@@ -85,7 +107,7 @@ class ByteTrackWrapper:
 
         Returns:
             List of tracked objects with:
-            - track_id, bbox (xyxy), bbox_cxcy, conf, confidence, cls, class_id, cls_name, track_id, confirmed
+            - track_id, bbox (xyxy), bbox_cxcy, conf, confidence, cls, class_id, cls_name, confirmed
         """
         if not detections:
             return []
@@ -94,11 +116,10 @@ class ByteTrackWrapper:
         if self._tracker is None:
             self._init_tracker()
 
-        # Convert detections to STrack format
         det_boxes = []
         det_scores = []
         det_classes = []
-        det_names = []  # Store class names per detection
+        det_names = []
 
         for det in detections:
             det_boxes.append(det["xyxy"])
@@ -109,43 +130,50 @@ class ByteTrackWrapper:
         if len(det_boxes) == 0:
             return []
 
-        det_boxes = np.array(det_boxes)
-        det_scores = np.array(det_scores)
-        det_classes = np.array(det_classes)
+        det_boxes = np.array(det_boxes, dtype=np.float32)
+        det_scores = np.array(det_scores, dtype=np.float32)
+        det_classes = np.array(det_classes, dtype=np.float32)
 
-        # Update tracker
+        results = _SimpleBoxes(det_boxes, det_scores, det_classes)
 
-        online_targets = self._tracker.update(
-            det_boxes, det_scores, det_classes, frame.shape[:2]
-        )
+        # Ultralytics BYTETracker.update expects (results, img)
+        online_targets = self._tracker.update(results, frame)
 
         # Build output with correct per-track class names
         tracked = []
         for target in online_targets:
-            tlbr = target.tlbr  # [x1, y1, x2, y2]
+            # Handle numpy array row: [x1, y1, x2, y2, track_id, score, cls, idx]
+            if isinstance(target, (np.ndarray, list, tuple)):
+                tlbr = np.array(target[:4], dtype=float)
+                track_id = int(target[4])
+                score = float(target[5])
+                cls_id = int(target[6])
+            else:
+                tlbr = np.array(target.tlbr, dtype=float)
+                track_id = int(target.track_id)
+                score = float(target.score)
+                cls_id = int(target.class_id)
+
             cx = float((tlbr[0] + tlbr[2]) / 2.0)
             cy = float((tlbr[1] + tlbr[3]) / 2.0)
 
-            # Get class info from original detection (by matching class_id)
-            cls_id = int(target.class_id)
             cls_name = "unknown"
-            # Find matching detection for class name
             for i, det_cls in enumerate(det_classes):
-                if det_cls == cls_id:
+                if int(det_cls) == cls_id:
                     cls_name = det_names[i]
                     break
 
             tracked.append(
                 {
-                    "xyxy": tlbr.astype(float),
-                    "bbox": tlbr.astype(float),
+                    "xyxy": tlbr,
+                    "bbox": tlbr,
                     "bbox_cxcy": (cx, cy),
-                    "conf": float(target.score),
-                    "confidence": float(target.score),
-                    "cls": int(target.class_id),
-                    "class_id": int(target.class_id),
+                    "conf": score,
+                    "confidence": score,
+                    "cls": cls_id,
+                    "class_id": cls_id,
                     "cls_name": cls_name,
-                    "track_id": int(target.track_id),
+                    "track_id": track_id,
                     "confirmed": True,
                 }
             )
