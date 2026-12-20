@@ -217,8 +217,6 @@ VISTA-J/
 
 ## 📦 Weights (Download from Release `weights-v1`)
 
-> **Download:** [Release `weights-v1`](https://github.com/mishrasanskar7/VISTA-J/releases/tag/weights-v1)
-
 | Uploaded Zip | Extracts To | Purpose | Used In Commands As | Size |
 | :--- | :--- | :--- | :--- | :---: |
 | `stage2_jatayu_best_FINAL.zip` | `stage2_jatayu_best_FINAL.pt` | Stage 2 JATAYU checkpoint (init for Stage 3) | `weights/stage2_jatayu_best_FINAL.pt` | 45.8 MB |
@@ -227,6 +225,8 @@ VISTA-J/
 | `vista_j_final.zip` | `VISTA_J_FINAL.pt` | **Production model** (alias of `best.pt`) | `weights/VISTA_J_FINAL.pt` | 45.8 MB |
 
 > **Note:** `Stage1_VisDrone.zip` (186 bytes) is a placeholder — Stage 1 VisDrone weights are not included in this release.
+
+> **Download:** [Release `weights-v1`](https://github.com/mishrasanskar7/VISTA-J/releases/tag/weights-v1)
 
 ```bash
 # Download & extract all weights automatically
