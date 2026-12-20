@@ -171,3 +171,4 @@ class SAHIInferencer:
 
     def __call__(self, frame: np.ndarray) -> List[Dict[str, Any]]:
         return self.predict(frame)
+ model.py contents

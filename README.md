@@ -55,7 +55,7 @@ flowchart LR
 ### Install
 
 ```bash
-git clone https://github.com/mishrasanskar7/VISTA-J.git
+git clone [https://github.com/mishrasanskar7/VISTA-J.git](https://github.com/mishrasanskar7/VISTA-J.git)
 cd VISTA-J
 pip install -r requirements.txt
 # For experimental STGT:
@@ -216,6 +216,8 @@ VISTA-J/
 ---
 
 ## 📦 Weights (Download from Release `weights-v1`)
+
+> **Download:** [Release `weights-v1`](https://github.com/mishrasanskar7/VISTA-J/releases/tag/weights-v1)
 
 | Uploaded Zip | Extracts To | Purpose | Used In Commands As | Size |
 | :--- | :--- | :--- | :--- | :---: |

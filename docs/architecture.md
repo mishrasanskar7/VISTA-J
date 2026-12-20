@@ -236,11 +236,13 @@ SSM        ──(interaction_graph)──► Dashboard
 
 | File | Purpose |
 | :--- | :--- |
-| `configs/data_ijd.yaml` | IJD dataset (12 classes, 777/252/100 splits) |
+| `configs/data_ijd.yaml` | IJD dataset (12 classes in config; 8 benchmarked classes in verified reports, 777/252/100 splits) |
 | `configs/hyperparams_stage3_ijd.yaml` | Stage 3 training hyperparams |
 | `configs/sahi_inference.yaml` | SAHI slicing parameters |
 | `configs/voi_calibration.yaml` | VOI cone params (60°, 20m, α=0.30) |
 | `configs/causal_bn_cpt.yaml` | CBN CPT + priors + thresholds |
+
+> **Benchmark Class Note:** Verified metrics in `validation/final_benchmarking_report.json` report 8 classes (`pedestrian`, `car`, `auto_rickshaw`, `e_rickshaw`, `bus`, `bicycle`, `motorcycle`, `cycle_rickshaw`) alongside the 12-class `configs/data_ijd.yaml` definition.
 
 ---
 
@@ -259,10 +261,11 @@ Drone MP4
 ```
 
 **Performance Targets (Achieved):**
-* Latency: 22.1 ms/frame (45.2 FPS)
+* Latency: 24.24 ms/frame (41.3 FPS)
 * VRAM: 2.4 GB / 8 GB (RTX 3050)
 * RAM: 1.2 GB
 * Model Size: ~45.8 MB (YOLOv8m checkpoint)
+* Stage 3 IJD Metrics: mAP@50 = 0.5639 (0.5639263076187522), mAP@50-95 = 0.3741 (0.3741161708662083), Precision = 0.8599 (0.8599367688037225), Recall = 0.4975 (0.49746857442744913)
 
 ---
 
