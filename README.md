@@ -1,12 +1,6 @@
 # VISTA-J: Vision-based Intelligent Safety & Traffic Analysis at Indian Junctions
 
-[![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python)](https://python.org)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red?logo=pytorch)](https://pytorch.org)
-[![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLOv8-green?logo=ultralytics)](https://github.com/ultralytics/ultralytics)
-[![ByteTrack](https://img.shields.io/badge/Tracking-ByteTrack-orange)](https://github.com/ifzhang/ByteTrack)
-[![pgmpy](https://img.shields.io/badge/Causal-pgmpy-purple)](https://github.com/pgmpy/pgmpy)
-[![SAHI](https://img.shields.io/badge/SAHI-Sliced%20Inference-teal)](https://github.com/obss/sahi)
-[![License: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python)](https://python.org) [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red?logo=pytorch)](https://pytorch.org) [![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLOv8-green?logo=ultralytics)](https://github.com/ultralytics/ultralytics) [![ByteTrack](https://img.shields.io/badge/Tracking-ByteTrack-orange)](https://github.com/ifzhang/ByteTrack) [![pgmpy](https://img.shields.io/badge/Causal-pgmpy-purple)](https://github.com/pgmpy/pgmpy) [![SAHI](https://img.shields.io/badge/SAHI-Sliced%20Inference-teal)](https://github.com/obss/sahi) [![License: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 > **Computer Vision Research Project | MANIT Bhopal Summer Internship 2026**
 >
@@ -53,11 +47,13 @@ flowchart LR
 ## 🚀 Quickstart
 
 ### Prerequisites
-* Python 3.10+
+
+* Python 3.10+ (trained locally on Python 3.10 + CUDA 12.1; CI runs on Python 3.11)
 * CUDA 11.8+ (for GPU) or CPU-only
 * 4 GB RAM minimum
 
 ### Install
+
 ```bash
 git clone https://github.com/mishrasanskar7/VISTA-J.git
 cd VISTA-J
@@ -66,11 +62,14 @@ pip install -r requirements.txt
 pip install torch-geometric==2.6.1
 ```
 
-## ⚠️ Windows Users
+> **Dependency Note:** `requirements.txt` pins `opencv-python==4.8.1.78` for compatibility with `sahi==0.11.16` (which requires `opencv-python<=4.9`).
+
+### ⚠️ Windows Users
 
 > **Make is a Unix tool** — it doesn't work in Windows `cmd.exe` or PowerShell by default.
 
-**Use Git Bash instead** (installed with [Git for Windows](https://git-scm.com/download/win)):
+* For the original local Windows GPU environment setup (Python 3.10, CUDA 12.1), see **[docs/WINDOWS_SETUP.md](docs/WINDOWS_SETUP.md)**.
+* For running `Makefile` commands on Windows, use **Git Bash** (installed with [Git for Windows](https://git-scm.com/download/win)):
 
 ```bash
 # Open Git Bash, then:
@@ -79,17 +78,18 @@ make help
 make infer INPUT_VIDEO=assets/vista_j_final_planning_report.mp4
 ```
 
-Or use **VS Code → Terminal → Select Git Bash as default shell**.
-
+Or use **VS Code → Terminal → Select Git Bash as default shell**.\
 **Alternative:** WSL2 (`wsl --install`) or `mingw32-make` (via `choco install mingw`).
 
 ### Download Weights (from Releases)
+
 ```bash
 bash scripts/download_weights.sh
 # Downloads the release zips and extracts the .pt files into weights/
 ```
 
 ### Run Demo on Your Video
+
 ```bash
 # Option 1: Single video inference (full pipeline)
 python scripts/infer_video.py \
@@ -106,15 +106,17 @@ python scripts/infer_sahi.py \
 ```
 
 ### Train Stage 3 (IJD Fine-tuning)
+
 ```bash
 python scripts/train_stage3.py \
   --data configs/data_ijd.yaml \
-  --cfg configs/hyperparams_stage3_ijd.yaml \
+  --hyp configs/hyperparams_stage3_ijd.yaml \
   --weights weights/stage2_jatayu_best_FINAL.pt \
   --epochs 100 --batch 4 --device 0
 ```
 
 ### Train STGT (Experimental)
+
 ```bash
 python scripts/train_stgt.py
 ```
@@ -145,7 +147,7 @@ python scripts/train_stgt.py
 
 ## 🧠 System Components
 
-| # | Component | Module / Description |
+| \# | Component | Module / Description |
 | :---: | :--- | :--- |
 | **1** | **Detection (YOLOv8m + 3-Stage TL + SAHI)** | `src/detection/` — VisDrone → JATAYU → IJD progressive transfer learning with SAHI sliced inference for small objects |
 | **2** | **Multi-Object Tracking (ByteTrack)** | `src/tracking/bytetrack_wrapper.py` — Consistent ID assignment across frames for trajectory extraction |
@@ -156,14 +158,22 @@ python scripts/train_stgt.py
 
 ---
 
+## 🗂️ Dataset & Annotation
+
+* **Sources:** VisDrone, JATAYU (Kaggle: `pramodsahu9232/jatayu-dataset`), DATS 2022 (Mendeley)
+* **Annotation Workflow:** Raw traffic frames were labeled in **Roboflow** using a **human-in-the-loop workflow** — initial bounding boxes were generated via auto-annotation, followed by manual review and correction for missed, misaligned, or misclassified objects.
+
+---
+
 ## 📁 Repository Structure
 
 ```text
 VISTA-J/
-├── .github/workflows/ci.yml        # CI workflow
+├── .github/workflows/ci.yml        # CI workflow (Python 3.11)
 ├── assets/                         # Demo GIF (demo.gif)
 ├── configs/                        # YAML configs (args, data_ijd, hyperparams_stage3_ijd, SAHI, VOI, CBN)
-├── docs/                           # Architecture, literature review, one-pager PDF, thesis summary CSV
+├── docs/                           # Architecture, setup guide, literature review, one-pager PDF, summary CSV
+│   ├── WINDOWS_SETUP.md            # Original local Windows GPU environment setup (Python 3.10, CUDA 12.1)
 │   └── images/                     # Evaluation curves (F1, PR, P, R), confusion matrices, VOI correlation
 │       └── lr/                     # Literature review reference figures
 ├── notebooks/                      # 2 notebooks (01_train_stage3.ipynb, 02_inference_demo.ipynb)
@@ -227,6 +237,7 @@ bash scripts/download_weights.sh
 
 | File | Purpose |
 | :--- | :--- |
+| [docs/WINDOWS_SETUP.md](docs/WINDOWS_SETUP.md) | Original local Windows GPU environment setup guide (Python 3.10, CUDA 12.1) |
 | [validation/validation_report.md](validation/validation_report.md) | Verified metrics, per-class AP@50, and reproducibility checklist |
 | [docs/architecture.md](docs/architecture.md) | System architecture documentation |
 | [docs/literature_review.md](docs/literature_review.md) | Literature review and research gaps |
@@ -239,6 +250,7 @@ bash scripts/download_weights.sh
 ## ⚙️ Configuration Reference
 
 Full training and calibration YAML files are stored in `configs/`:
+
 * `configs/args.yaml` — Training arguments log
 * `configs/data_ijd.yaml` — Dataset paths and class configuration
 * `configs/hyperparams_stage3_ijd.yaml` — Stage 3 fine-tuning hyperparameters
@@ -257,9 +269,9 @@ pytest tests/ -v
 # Pipeline test
 pytest tests/test_pipeline.py -v
 
-# Lint & format
+# Lint & format (matches CI)
 ruff check src/ scripts/
-black src/ scripts/
+ruff format --check src/ scripts/
 ```
 
 ---
