@@ -5,7 +5,7 @@
 set -e
 
 REPO="mishrasanskar7/VISTA-J"
-RELEASE_TAG="weights-v1"   # ← change when you create the release
+RELEASE_TAG="weights-v1"
 WEIGHTS_DIR="weights"
 
 mkdir -p "$WEIGHTS_DIR"
@@ -22,10 +22,10 @@ for f in "${files[@]}"; do
   url="https://github.com/$REPO/releases/download/$RELEASE_TAG/$f"
   out="$WEIGHTS_DIR/$f"
   if [ -f "$out" ]; then
-    echo "✓ $f already exists, skipping"
+    echo "✓ $f already exists, skipping download"
   else
     echo "↓ $f"
-    curl -L -o "$out" "$url"
+    curl -fSL -o "$out" "$url"
   fi
 
   if [[ "$f" == *.zip ]]; then
