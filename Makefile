@@ -200,8 +200,7 @@ validate:
 		--batch 4 \
 		--device 0 \
 		--project runs/val \
-		--name validate \
-		--exist-ok
+		--name validate
 	@echo "Validation complete. Check runs/val/ for metrics."
 
 docs:
