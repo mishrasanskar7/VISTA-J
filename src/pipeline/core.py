@@ -266,7 +266,7 @@ class VistaJFrameProcessor:
         # ============================================================
         # Update SSM extractor with tracks + occlusion + homography
         self.ssm_extractor.update_tracks(
-            deepsort_tracks=[self._to_deepsort_track(tr) for tr in confirmed_tracks],
+            tracks=confirmed_tracks,
             occlusion_polys=self.occlusion_polys,
             H_matrix=self.H,
         )
