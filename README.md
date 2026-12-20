@@ -290,7 +290,7 @@ ruff format --check src/ scripts/
 ## 📄 License
 
 * **Code:** MIT License — see [LICENSE](LICENSE)
-* **Weights:** Same as code (MIT) — derived from Ultralytics (AGPL-3.0) base
+* **Weights:** Derived from Ultralytics YOLOv8 (AGPL-3.0); see Ultralytics licensing for commercial use.
 
 ---
 
@@ -305,13 +305,13 @@ ruff format --check src/ scripts/
 
 ## 📬 Contact
 
-| Author | Email | Affiliation |
-| :--- | :--- | :--- |
-| **Pramod Kumar Sahu** | pramodsahu9232@gcekbpatna.ac.in / pramodsahu9232@gmail.com | GCE Kalahandi / MANIT Bhopal Intern |
-| **Sanskar Mishra** | mishrasanskar1728@gmail.com | KIIT / MANIT Bhopal Intern |
-| **Amit Kumar Yadav** | amitkumar88253058@gmail.com | KIIT / MANIT Bhopal Intern |
-| **Mradul Rathore** | mradulrathore3@gmail.com | OIST Bhopal / MANIT Bhopal Intern |
-| **Prof. Medipelly Rampavan** | medipelly@manit.ac.in | MANIT Bhopal |
+| Author | Affiliation |
+| :--- | :--- |
+| **Pramod Kumar Sahu** | GCE Kalahandi / MANIT Bhopal Intern |
+| **Sanskar Mishra** | KIIT / MANIT Bhopal Intern |
+| **Amit Kumar Yadav** | KIIT / MANIT Bhopal Intern |
+| **Mradul Rathore** | OIST Bhopal / MANIT Bhopal Intern |
+| **Prof. Medipelly Rampavan** | MANIT Bhopal (Supervisor) |
 
 ---
 
