@@ -11,10 +11,8 @@ from __future__ import annotations
 
 import numpy as np
 import cv2
-from typing import List, Tuple, Optional, Union
-from shapely.geometry import Polygon, Point, LineString
-from shapely.affinity import affine_transform
-from shapely.ops import transform as shapely_transform
+from typing import List, Tuple
+from shapely.geometry import Polygon
 
 
 # Type aliases

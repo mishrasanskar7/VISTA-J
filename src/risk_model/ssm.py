@@ -11,13 +11,12 @@ Matches: ByteTrack (supervision) output, PipelineConfig homography, VOI per lane
 from __future__ import annotations
 
 import numpy as np
-from typing import List, Tuple, Dict, Optional
+from typing import List, Tuple, Dict
 from dataclasses import dataclass
 
 from .voi import VOICalculator
 from .vttc import (
-    compute_ttc, compute_vttc, compute_drac, compute_pet,
-    Position, Velocity, Trajectory
+    compute_ttc, compute_vttc, compute_drac, compute_pet
 )
 from utils.geometry import px_to_meters  # Shared utility
 

@@ -13,22 +13,20 @@ from __future__ import annotations
 
 import numpy as np
 import cv2
-from typing import List, Dict, Tuple, Optional, Any
-from dataclasses import dataclass, field
-from collections import deque
+from typing import List, Dict, Tuple, Optional
+from dataclasses import dataclass
 import time
 
 # Local imports
 from src.detection.model import VISTAJDetector
 from src.tracking.bytetrack_wrapper import ByteTrackWrapper
 from src.risk_model.voi import VOICalculator, ApproachLaneConfig, create_standard_approach_lanes
-from src.risk_model.vttc import compute_all_ssm, Position, Velocity
-from src.risk_model.ssm import SSMFeatureExtractor, TrackState
-from src.risk_model.causal_bn import CausalBN, CausalEvidence, get_causal_bn
+from src.risk_model.ssm import SSMFeatureExtractor
+from src.risk_model.causal_bn import CausalEvidence, get_causal_bn
 from src.risk_model.digital_twin import (
-    AdaptiveDigitalTwin, JunctionTwinState, VehicleState, get_digital_twin
+    JunctionTwinState, VehicleState, get_digital_twin
 )
-from src.utils.geometry import px_to_meters, compute_homography_from_points
+from src.utils.geometry import px_to_meters
 
 
 @dataclass
@@ -343,8 +341,6 @@ class VistaJFrameProcessor:
         for det in det_results:
             if det['class_id'] in (10, 11):  # tree_occlusion_zone, structure_occlusion_zone
                 x1, y1, x2, y2 = det['bbox']
-                # Create polygon from bbox corners
-                poly_px = Polygon([(x1, y1), (x2, y1), (x2, y2), (x1, y2)])
                 # Transform to world meters (approximate: transform centroid + scale)
                 cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
                 center_m = px_to_meters((cx, cy), self.H)

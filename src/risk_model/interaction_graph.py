@@ -12,8 +12,8 @@ Graph G = (V, E) where:
 
 from __future__ import annotations
 
-from typing import List, Tuple, Dict, Optional, Set
-from dataclasses import dataclass, field
+from typing import List, Tuple, Dict, Optional, Any
+from dataclasses import dataclass
 import numpy as np
 import networkx as nx
 
@@ -166,7 +166,7 @@ class SpatialInteractionGraph:
 
 
 def create_interaction_graph_from_frame(
-    frame_result: "FrameResult",  # From pipeline.core.FrameResult
+    frame_result: Any,  # From pipeline.core.FrameResult
     risk_threshold: float = 0.6
 ) -> SpatialInteractionGraph:
     """
@@ -262,4 +262,4 @@ if __name__ == "__main__":
     print("  from src.risk_model.interaction_graph import SpatialInteractionGraph")
     print("  graph = SpatialInteractionGraph()")
     print("  G = graph.build(tracks, ssms)")
-    print(f"  Active conflicts: {graph.get_active_conflict_count()}")
+    print("  Active conflicts: {graph.get_active_conflict_count()}")

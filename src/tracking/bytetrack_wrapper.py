@@ -8,10 +8,8 @@ Matches core.py interface:
     # tracks: list of dicts with track_id, bbox, bbox_cxcy, class_id, confidence, confirmed
 """
 
-from pathlib import Path
 from typing import List, Dict, Any, Optional
 import numpy as np
-import torch
 from ultralytics import YOLO
 
 
@@ -110,8 +108,6 @@ class ByteTrackWrapper:
         det_classes = np.array(det_classes)
         
         # Update tracker
-        from ultralytics.trackers import BYTETracker
-        from ultralytics.trackers.byte_tracker import STrack
         
         online_targets = self._tracker.update(det_boxes, det_scores, det_classes, frame.shape[:2])
         

@@ -3,8 +3,6 @@ VISTA-J YOLOv8 Training Wrapper
 Ultralytics training with exact Stage 3 hyperparameters
 """
 from pathlib import Path
-from typing import Optional
-import torch
 from ultralytics import YOLO
 
 

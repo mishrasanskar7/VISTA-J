@@ -2,7 +2,6 @@
 VISTA-J YOLOv8 Detector Wrapper
 Ultralytics YOLOv8m + optional SAHI slicing
 """
-from pathlib import Path
 from typing import List, Dict, Any, Optional
 import torch
 import numpy as np

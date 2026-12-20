@@ -9,7 +9,7 @@ Used by: scripts/infer_video.py, scripts/infer_sahi.py
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Iterator, Optional, Tuple
+from typing import Iterator
 
 import cv2
 import numpy as np

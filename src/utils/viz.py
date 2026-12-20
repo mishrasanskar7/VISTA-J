@@ -203,7 +203,7 @@ def draw_risk_overlay(
             cv2.line(img, c1, c2, (0, 0, 255), 2, cv2.LINE_AA)
 
             mid = ((c1[0] + c2[0]) // 2, (c1[1] + c2[1]) // 2)
-            parts = [f"CONFLICT"]
+            parts = ["CONFLICT"]
             prob = prob_lookup.get((a, b), 0.0)
             parts.append(f"P={prob:.2f}")
 
