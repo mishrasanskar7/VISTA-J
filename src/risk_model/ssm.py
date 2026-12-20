@@ -16,10 +16,12 @@ from dataclasses import dataclass
 
 from .voi import VOICalculator
 from .vttc import compute_ttc, compute_vttc, compute_drac, compute_pet
+
 try:
     from src.utils.geometry import px_to_meters  # Shared utility
 except ImportError:
     from utils.geometry import px_to_meters  # Shared utility
+
 
 @dataclass
 class TrackState:
