@@ -11,27 +11,28 @@ This is the EXACT implementation from MANIT_Internship_Project.ipynb
 
 from __future__ import annotations
 
-import numpy as np
-import cv2
-from typing import List, Dict, Tuple, Optional
-from dataclasses import dataclass
 import time
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
+import cv2
+import numpy as np
 
 # Local imports
 from src.detection.model import VISTAJDetector
-from src.tracking.bytetrack_wrapper import ByteTrackWrapper
-from src.risk_model.voi import (
-    VOICalculator,
-    ApproachLaneConfig,
-    create_standard_approach_lanes,
-)
-from src.risk_model.ssm import SSMFeatureExtractor
 from src.risk_model.causal_bn import CausalEvidence, get_causal_bn
 from src.risk_model.digital_twin import (
     JunctionTwinState,
     VehicleState,
     get_digital_twin,
 )
+from src.risk_model.ssm import SSMFeatureExtractor
+from src.risk_model.voi import (
+    ApproachLaneConfig,
+    VOICalculator,
+    create_standard_approach_lanes,
+)
+from src.tracking.bytetrack_wrapper import ByteTrackWrapper
 from src.utils.geometry import px_to_meters
 
 
@@ -112,8 +113,9 @@ class VistaJFrameProcessor:
 
         # 1. Detector (YOLOv8m)
         self.detector = VISTAJDetector(
-            conf_thresh=config.det_conf_thresh,
-            iou_thresh=config.det_iou_thresh,
+            weights="yolov8m.pt",
+            conf_thres=config.det_conf_thresh,
+            iou_thres=config.det_iou_thresh,
             imgsz=config.det_imgsz,
         )
 
@@ -461,9 +463,13 @@ def create_processor(
     from src.detection.model import VISTAJDetector
 
     # Load detector with custom weights
-    detector = VISTAJDetector(weights_path=weights_path)
+    detector = VISTAJDetector(weights=weights_path)
 
-    config = PipelineConfig(H_matrix=H_matrix, approach_lanes=approach_lanes, **kwargs)
+    config = PipelineConfig(
+        H_matrix=H_matrix,
+        approach_lanes=approach_lanes,
+        **kwargs,
+    )
 
     processor = VistaJFrameProcessor(config)
     processor.detector = detector  # Override with loaded weights
